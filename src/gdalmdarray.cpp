@@ -37,15 +37,6 @@ using std::string_literals::operator""s;
 // helpers not exported to R
 // ****************************************************************************
 
-// Check that a numeric value is a whole number, within a range
-static bool is_whole_in_range_(double x, double lo, double hi) {
-    if (Rcpp::NumericVector::is_na(x) || !std::isfinite(x))
-        return false;
-    if (std::floor(x) != x)
-        return false;
-    return x >= lo && x <= hi;
-}
-
 #if GDAL_VERSION_NUM >= GDAL_COMPUTE_VERSION(3, 12, 0)
 // Stop with the GDAL error message after GDALMDArrayGetRawBlockInfo() failed.
 // A driver that does not implement it returns false without a message.

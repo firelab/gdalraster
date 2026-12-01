@@ -15,7 +15,6 @@
 #include <Rcpp.h>
 
 #include <algorithm>
-#include <cmath>
 #include <memory>
 #include <string>
 #include <vector>
@@ -502,10 +501,9 @@ void GDALMultiDimRaster::createDimension(
 
     if (name.empty())
         Rcpp::stop("'name' is required");
-    if (Rcpp::NumericVector::is_na(size) || !std::isfinite(size) ||
-            std::floor(size) != size || size < 1 ||
-            size > static_cast<double>(MAX_INT_AS_R_NUMERIC_)) {
-        Rcpp::stop("'size' must be a whole number >= 1");
+    if (!is_whole_in_range_(size, 1,
+                            static_cast<double>(MAX_INT_AS_R_NUMERIC_))) {
+        Rcpp::stop("'size' must be a whole number from 1 to 2^53 - 1");
     }
 
     const CPLStringList aosOptions = options_to_csl_(options);
