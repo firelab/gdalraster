@@ -1,6 +1,6 @@
-# gdalraster 2.7.0.9040 (dev)
+# gdalraster 2.7.0.9050 (dev)
 
-* add creation of multidimensional datasets: `mdim_create()` creates a new dataset open for update; class `GDALMultiDimRaster` gains `$createGroup()`, `$createDimension()`, `$createMDArray()`, `$setAttribute()` and `$deleteAttribute()` (2026-11-25)
+* add creation of multidimensional datasets: `mdim_create()` creates a new dataset open for update; class `GDALMultiDimRaster` gains `$createGroup()`, `$createDimension()`, `$createMDArray()`, `$setAttribute()` and `$deleteAttribute()` (#1045) (2026-11-25)
 
 * class `GDALMDArray`: add methods `$getRawBlockInfo()` and `$getRawBlockRefs()` returning the file, byte offset, size and encoding information of stored blocks, without reading them; add `mdim_block_refs()`: raw block references with the chunk index for an array or a hyperslab (GDAL >= 3.12) (#1043, 2026-11-23)
 
