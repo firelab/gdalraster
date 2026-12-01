@@ -1,12 +1,14 @@
 # Changelog
 
-## gdalraster 2.7.0.9040 (dev)
+## gdalraster 2.7.0.9050 (dev)
 
 - add creation of multidimensional datasets:
   [`mdim_create()`](https://firelab.github.io/gdalraster/reference/mdim_create.md)
   creates a new dataset open for update; class `GDALMultiDimRaster`
   gains `$createGroup()`, `$createDimension()`, `$createMDArray()`,
-  `$setAttribute()` and `$deleteAttribute()` (2026-11-25)
+  `$setAttribute()` and `$deleteAttribute()`
+  ([\#1045](https://github.com/firelab/gdalraster/issues/1045))
+  (2026-11-25)
 
 - class `GDALMDArray`: add methods `$getRawBlockInfo()` and
   `$getRawBlockRefs()` returning the file, byte offset, size and
