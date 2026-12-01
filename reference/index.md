@@ -166,6 +166,8 @@
   MDArray
 - [`mdim_block_refs()`](https://firelab.github.io/gdalraster/reference/mdim_block_refs.md)
   : Raw block references of a multidimensional array
+- [`mdim_create()`](https://firelab.github.io/gdalraster/reference/mdim_create.md)
+  : Create a new multidimensional raster dataset
 - [`mdim_translate()`](https://firelab.github.io/gdalraster/reference/mdim_translate.md)
   : Convert multidimensional data between different formats, and subset
 

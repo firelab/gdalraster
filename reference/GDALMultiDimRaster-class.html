@@ -9,7 +9,9 @@ retrieve dataset information
 list the groups and arrays in a group
 describe the dimensions of a group or an array
 read the attributes of a group or an array
-open an array as an object of class GDALMDArray.
+open an array as an object of class GDALMDArray
+create groups, dimensions, arrays and attributes in a dataset opened for
+update, or in a new dataset (see mdim_create()).
 
 
 Groups, arrays and dimensions are addressed by their full path from the
@@ -36,7 +38,9 @@ retrieve dataset information
 list the groups and arrays in a group
 describe the dimensions of a group or an array
 read the attributes of a group or an array
-open an array as an object of class GDALMDArray.
+open an array as an object of class GDALMDArray
+create groups, dimensions, arrays and attributes in a dataset opened for
+update, or in a new dataset (see mdim_create()).
 
 
 Groups, arrays and dimensions are addressed by their full path from the
@@ -121,7 +125,9 @@ methods to:</p><ul><li><p>retrieve dataset information</p></li>
 <li><p>list the groups and arrays in a group</p></li>
 <li><p>describe the dimensions of a group or an array</p></li>
 <li><p>read the attributes of a group or an array</p></li>
-<li><p>open an array as an object of class <code><a href="GDALMDArray-class.html">GDALMDArray</a></code>.</p></li>
+<li><p>open an array as an object of class <code><a href="GDALMDArray-class.html">GDALMDArray</a></code></p></li>
+<li><p>create groups, dimensions, arrays and attributes in a dataset opened for
+update, or in a new dataset (see <code><a href="mdim_create.html">mdim_create()</a></code>).</p></li>
 </ul><p>Groups, arrays and dimensions are addressed by their full path from the
 root group, e.g., <code>"/"</code>, <code>"/group/subgroup"</code> or <code>"/group/temperature"</code>. A
 path without a leading <code>"/"</code> is taken from the root. Groups and dimensions
@@ -177,7 +183,13 @@ attributes.</p>
 <span id="cb1-30"><a href="#cb1-30" tabindex="-1"></a>ds<span class="sc">$</span><span class="fu">getGroupInfo</span>(path)</span>
 <span id="cb1-31"><a href="#cb1-31" tabindex="-1"></a>ds<span class="sc">$</span><span class="fu">openMDArray</span>(path)</span>
 <span id="cb1-32"><a href="#cb1-32" tabindex="-1"></a></span>
-<span id="cb1-33"><a href="#cb1-33" tabindex="-1"></a>ds<span class="sc">$</span><span class="fu">close</span>()</span></code></pre><p></p></div>
+<span id="cb1-33"><a href="#cb1-33" tabindex="-1"></a>ds<span class="sc">$</span><span class="fu">createGroup</span>(path, options)</span>
+<span id="cb1-34"><a href="#cb1-34" tabindex="-1"></a>ds<span class="sc">$</span><span class="fu">createDimension</span>(path, name, type, direction, size, options)</span>
+<span id="cb1-35"><a href="#cb1-35" tabindex="-1"></a>ds<span class="sc">$</span><span class="fu">createMDArray</span>(path, dim_paths, data_type, options)</span>
+<span id="cb1-36"><a href="#cb1-36" tabindex="-1"></a>ds<span class="sc">$</span><span class="fu">setAttribute</span>(path, name, value, data_type)</span>
+<span id="cb1-37"><a href="#cb1-37" tabindex="-1"></a>ds<span class="sc">$</span><span class="fu">deleteAttribute</span>(path, name)</span>
+<span id="cb1-38"><a href="#cb1-38" tabindex="-1"></a></span>
+<span id="cb1-39"><a href="#cb1-39" tabindex="-1"></a>ds<span class="sc">$</span><span class="fu">close</span>()</span></code></pre><p></p></div>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
@@ -303,6 +315,81 @@ array, e.g., <code>"/temperature"</code> or <code>"/group/temperature"</code>) a
 object of class <code><a href="GDALMDArray-class.html">GDALMDArray</a></code>. The array holds a reference to
 the dataset, so it remains valid after <code>$close()</code> is called on this
 object. An error is raised if no array is found at <code>path</code>.</p>
+</div>
+
+<div class="section">
+<h3 id="creating-groups-dimensions-arrays-and-attributes">Creating groups, dimensions, arrays and attributes<a class="anchor" aria-label="anchor" href="#creating-groups-dimensions-arrays-and-attributes"></a></h3>
+
+
+<p>The methods below require a dataset open for update, i.e., opened with
+<code>read_only = FALSE</code> or created with <code><a href="mdim_create.html">mdim_create()</a></code>, and a format driver
+that supports the operation. An error is raised if the operation fails.
+They have no return value unless stated otherwise. Changes may not be
+written to the file until the dataset is closed, which happens when
+<code>$close()</code> has been called on this object and on every array object
+obtained from it. That includes arrays that were not assigned a name, as
+in <code>ds$openMDArray("/x")$read(NULL, NULL, NULL)</code>, which stay open until
+garbage collected (see <code><a href="https://rdrr.io/r/base/gc.html" class="external-link">gc()</a></code>). For the same reason, a file may fail to
+re-open for update while array objects from an earlier open still exist.</p>
+<p><code>$createGroup(path, options)</code><br>
+Creates a group. <code>path</code> is the full path of the new group, e.g.,
+<code>"/ocean"</code> or <code>"/ocean/surface"</code>. Its parent group must exist. <code>options</code>
+is a character vector of driver-specific <code>NAME=VALUE</code> group creation
+options, or <code>NULL</code>.</p>
+<p><code>$createDimension(path, name, type, direction, size, options)</code><br>
+Creates a dimension in the group at <code>path</code> (<code>"/"</code> for the root group).
+<code>name</code> is the name of the dimension, so that its full path is, e.g.,
+<code>"/time"</code> for <code>path = "/"</code> and <code>name = "time"</code>. <code>type</code> is a character
+string, generally one of <code>"HORIZONTAL_X"</code>, <code>"HORIZONTAL_Y"</code>, <code>"VERTICAL"</code>,
+<code>"TEMPORAL"</code>, <code>"PARAMETRIC"</code> or <code>""</code> (no type). <code>direction</code> is a character
+string, generally one of <code>"EAST"</code>, <code>"WEST"</code>, <code>"SOUTH"</code>, <code>"NORTH"</code>, <code>"UP"</code>,
+<code>"DOWN"</code>, <code>"FUTURE"</code>, <code>"PAST"</code> or <code>""</code>. <code>size</code> is the number of values
+along the dimension. How <code>type</code> and <code>direction</code> are stored depends on the
+format, and they may read back differently after the dataset is re-opened
+(e.g., netCDF does not store them, and derives them from CF attributes of
+the indexing variable such as its unit). <code>options</code> is a character vector
+of driver-specific <code>NAME=VALUE</code> dimension creation options, or <code>NULL</code>,
+e.g., <code>"UNLIMITED=YES"</code> for netCDF.</p>
+<p><code>$createMDArray(path, dim_paths, data_type, options)</code><br>
+Creates an array and returns it as an object of class
+<code><a href="GDALMDArray-class.html">GDALMDArray</a></code>. <code>path</code> is the
+full path of the new array, e.g., <code>"/temperature"</code>. Its parent group must
+exist. <code>dim_paths</code> is a character vector of the full paths of its
+dimensions, in order, e.g., <code>c("/time", "/lat", "/lon")</code> (see
+<code>$createDimension()</code>), or <code>NULL</code> (or <code>character(0)</code>) for an array
+with no dimensions (a single value). <code>data_type</code> is a character string
+giving a GDAL data type name (e.g., <code>"Byte"</code>, <code>"Int16"</code>, <code>"Int32"</code>,
+<code>"Float32"</code>, <code>"Float64"</code>, see <code><a href="DEFAULT_NODATA.html">DEFAULT_NODATA</a></code> for the full list), or
+<code>"String"</code> for an array of variable-length strings (not supported by all
+formats).
+<code>options</code> is a character vector of driver-specific <code>NAME=VALUE</code> array
+creation options, or <code>NULL</code>, e.g., <code>"BLOCKSIZE=1,180,360"</code> and
+<code>"COMPRESS=DEFLATE"</code> for netCDF (see the documentation of the format
+driver). A 1D array with the same full path as its dimension (the same
+group and the same name, e.g., array <code>"/time"</code> on dimension <code>"/time"</code>) is
+set as the indexing variable of that dimension, i.e., it holds the
+coordinate values of the dimension.</p>
+<p><code>$setAttribute(path, name, value, data_type)</code><br>
+Sets the attribute <code>name</code> of the group or array at <code>path</code>. <code>value</code> is a
+character, numeric, integer or logical vector, of length <code>1</code> or more and
+with no <code>NA</code> values (<code>NaN</code> is accepted in a numeric vector). <code>data_type</code>
+is the data type of the attribute. With <code>""</code> it follows <code>value</code>: String
+for character, Float64 for numeric, and Int32 for integer or logical.
+Otherwise give a GDAL data type name for numeric, integer or logical
+values (e.g., <code>"Int16"</code>, <code>"Float32"</code>), which are converted to that type,
+or <code>"String"</code> for character values. This matters for attributes that, by
+convention, have the data type of their array (e.g., <code>valid_range</code>,
+<code>valid_min</code> and <code>valid_max</code> in the CF conventions). Factors and
+<code>integer64</code> vectors are not accepted, convert them first. An attribute
+that already exists is replaced by deleting it and creating it again, so
+that its type and length may change (requires GDAL &gt;= 3.8, otherwise the
+result depends on the format driver). The replacement is not atomic: if
+the new value cannot be written, the previous attribute is not restored.
+Some formats restrict certain attributes, e.g., netCDF requires
+<code>_FillValue</code> to have the data type of its array.</p>
+<p><code>$deleteAttribute(path, name)</code><br>
+Deletes the attribute <code>name</code> of the group or array at <code>path</code>. Requires
+GDAL &gt;= 3.8.</p>
 <p><code>$close()</code><br>
 Closes the dataset and the root group. No return value, called for side
 effects.</p>
@@ -311,8 +398,8 @@ effects.</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
-    <div class="dont-index"><p><a href="GDALMDArray-class.html">GDALMDArray</a>, <code><a href="mdim_read.html">mdim_read()</a></code>, <code><a href="mdim_info.html">mdim_info()</a></code>, <code><a href="mdim_translate.html">mdim_translate()</a></code>,
-<code><a href="mdim_as_classic.html">mdim_as_classic()</a></code></p>
+    <div class="dont-index"><p><a href="GDALMDArray-class.html">GDALMDArray</a>, <code><a href="mdim_create.html">mdim_create()</a></code>, <code><a href="mdim_read.html">mdim_read()</a></code>, <code><a href="mdim_info.html">mdim_info()</a></code>,
+<code><a href="mdim_translate.html">mdim_translate()</a></code>, <code><a href="mdim_as_classic.html">mdim_as_classic()</a></code></p>
 <p>GDAL Multidimensional Raster Data Model:<br><a href="https://gdal.org/en/stable/user/multidim_raster_data_model.html" class="external-link">https://gdal.org/en/stable/user/multidim_raster_data_model.html</a></p></div>
     </div>
 
@@ -543,6 +630,24 @@ effects.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   ]</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> }</span>
 <span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="va">ds</span><span class="op">$</span><span class="fu">close</span><span class="op">(</span><span class="op">)</span></span></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co">## create a new dataset, see also mdim_create()</span></span></span>
+<span class="r-in"><span><span class="va">f_new</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempfile</a></span><span class="op">(</span>fileext <span class="op">=</span> <span class="st">".nc"</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">ds</span> <span class="op">&lt;-</span> <span class="fu"><a href="mdim_create.html">mdim_create</a></span><span class="op">(</span><span class="st">"netCDF"</span>, <span class="va">f_new</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">ds</span><span class="op">$</span><span class="fu">createDimension</span><span class="op">(</span><span class="st">"/"</span>, <span class="st">"x"</span>, <span class="st">"HORIZONTAL_X"</span>, <span class="st">"EAST"</span>, <span class="fl">3</span>, <span class="cn">NULL</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">x</span> <span class="op">&lt;-</span> <span class="va">ds</span><span class="op">$</span><span class="fu">createMDArray</span><span class="op">(</span><span class="st">"/x"</span>, <span class="st">"/x"</span>, <span class="st">"Float64"</span>, <span class="cn">NULL</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">ds</span><span class="op">$</span><span class="fu">setAttribute</span><span class="op">(</span><span class="st">"/"</span>, <span class="st">"title"</span>, <span class="st">"a new dataset"</span>, <span class="st">""</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">ds</span><span class="op">$</span><span class="fu">setAttribute</span><span class="op">(</span><span class="st">"/x"</span>, <span class="st">"units"</span>, <span class="st">"degrees_east"</span>, <span class="st">""</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">x</span><span class="op">$</span><span class="fu">close</span><span class="op">(</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">ds</span><span class="op">$</span><span class="fu">close</span><span class="op">(</span><span class="op">)</span></span></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="va">ds</span> <span class="op">&lt;-</span> <span class="fu">new</span><span class="op">(</span><span class="va">GDALMultiDimRaster</span>, <span class="va">f_new</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">ds</span><span class="op">$</span><span class="fu">getAttributes</span><span class="op">(</span><span class="st">"/"</span><span class="op">)</span><span class="op">$</span><span class="va">title</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "a new dataset"</span>
+<span class="r-in"><span><span class="va">ds</span><span class="op">$</span><span class="fu">getDimensions</span><span class="op">(</span><span class="st">"/"</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   name full_name size         type direction indexing_variable</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1    x        /x    3 HORIZONTAL_X      EAST                /x</span>
 <span class="r-in"><span><span class="va">ds</span><span class="op">$</span><span class="fu">close</span><span class="op">(</span><span class="op">)</span></span></span>
 </code></pre></div>
     </div>
