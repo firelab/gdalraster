@@ -10,6 +10,7 @@
 
 #include <algorithm>
 #include <cctype>
+#include <cmath>
 #include <string>
 
 // convert data frame to numeric matrix in Rcpp
@@ -220,6 +221,16 @@ Rcpp::CharacterVector wrap_gdal_string_list_(const CPLStringList &string_list) {
         out[i] = string_list[i];
     }
     return out;
+}
+
+// check that a numeric value is a whole number within a range (inclusive),
+// false for NA, NaN and infinite values
+bool is_whole_in_range_(double x, double lo, double hi) {
+    if (Rcpp::NumericVector::is_na(x) || !std::isfinite(x))
+        return false;
+    if (std::floor(x) != x)
+        return false;
+    return x >= lo && x <= hi;
 }
 
 // convert an optional R character vector of "NAME=VALUE" pairs to a

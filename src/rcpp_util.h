@@ -40,6 +40,7 @@ constexpr int64_t MIN_INTEGER64 = std::numeric_limits<int64_t>::min() + 1;
 constexpr int64_t MAX_INTEGER64 = std::numeric_limits<int64_t>::max();
 
 
+bool is_whole_in_range_(double x, double lo, double hi);
 Rcpp::NumericMatrix df_to_matrix_(const Rcpp::DataFrame &df);
 Rcpp::IntegerMatrix df_to_int_matrix_(const Rcpp::DataFrame &df);
 
