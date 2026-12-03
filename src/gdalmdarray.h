@@ -87,11 +87,25 @@ class GDALMDArrayR {
     Rcpp::DataFrame getRawBlockRefs(
         const Rcpp::NumericMatrix &block_coords) const;
 
+    void write(const Rcpp::RObject &data,
+               const Rcpp::Nullable<Rcpp::NumericVector> &start,
+               const Rcpp::Nullable<Rcpp::NumericVector> &count,
+               const Rcpp::Nullable<Rcpp::NumericVector> &step);
+    void setNoDataValue(double nodata);
+    void setScale(double scale);
+    void setOffset(double offset);
+    void setUnit(const std::string &unit);
+    void setSpatialRef(const std::string &srs);
+
     void close();
     void show() const;
 
     // methods for internal use not exported to R
     void checkAccess_() const;
+    // as checkAccess_(), and the dataset must be open for update
+    void checkUpdateAccess_() const;
+    // whether the dataset of the array was opened for update
+    void setUpdate_(bool update);
     // takes ownership of hArray, and adds a reference to hDS
     void setHandles_(GDALMDArrayH hArray, GDALDatasetH hDS);
     // a new object for an array derived from this one (view, transpose,
@@ -103,6 +117,7 @@ class GDALMDArrayR {
  private:
     GDALMDArrayH m_hArray {nullptr};
     GDALDatasetH m_hDataset {nullptr};
+    bool m_update {false};
 };
 
 // helper shared with class GDALMultiDimRaster, not exported to R

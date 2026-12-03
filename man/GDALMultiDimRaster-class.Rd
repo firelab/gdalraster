@@ -262,7 +262,7 @@ e.g., \code{"UNLIMITED=YES"} for netCDF.
 
 \code{$createMDArray(path, dim_paths, data_type, options)}\cr
 Creates an array and returns it as an object of class
-\code{\link{GDALMDArray}}. \code{path} is the
+\code{\link{GDALMDArray}}, ready for \code{$write()}. \code{path} is the
 full path of the new array, e.g., \code{"/temperature"}. Its parent group must
 exist. \code{dim_paths} is a character vector of the full paths of its
 dimensions, in order, e.g., \code{c("/time", "/lat", "/lon")} (see
@@ -297,7 +297,11 @@ that its type and length may change (requires GDAL >= 3.8, otherwise the
 result depends on the format driver). The replacement is not atomic: if
 the new value cannot be written, the previous attribute is not restored.
 Some formats restrict certain attributes, e.g., netCDF requires
-\verb{_FillValue} to have the data type of its array.
+\verb{_FillValue} to have the data type of its array. To set the nodata value,
+scale, offset or unit of an array, use the methods of class
+\code{\link{GDALMDArray}} rather than the corresponding attributes
+(\verb{_FillValue}, \code{scale_factor}, \code{add_offset}, \code{units}), so that the format
+driver stores them in its own way.
 
 \code{$deleteAttribute(path, name)}\cr
 Deletes the attribute \code{name} of the group or array at \code{path}. Requires
@@ -341,6 +345,7 @@ f_new <- tempfile(fileext = ".nc")
 ds <- mdim_create("netCDF", f_new)
 ds$createDimension("/", "x", "HORIZONTAL_X", "EAST", 3, NULL)
 x <- ds$createMDArray("/x", "/x", "Float64", NULL)
+x$write(c(0.5, 1.5, 2.5), NULL, NULL, NULL)
 ds$setAttribute("/", "title", "a new dataset", "")
 ds$setAttribute("/x", "units", "degrees_east", "")
 x$close()

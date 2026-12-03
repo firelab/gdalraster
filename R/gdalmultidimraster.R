@@ -250,7 +250,7 @@
 #'
 #' \code{$createMDArray(path, dim_paths, data_type, options)}\cr
 #' Creates an array and returns it as an object of class
-#' [`GDALMDArray`][GDALMDArray]. `path` is the
+#' [`GDALMDArray`][GDALMDArray], ready for \code{$write()}. `path` is the
 #' full path of the new array, e.g., `"/temperature"`. Its parent group must
 #' exist. `dim_paths` is a character vector of the full paths of its
 #' dimensions, in order, e.g., `c("/time", "/lat", "/lon")` (see
@@ -285,7 +285,11 @@
 #' result depends on the format driver). The replacement is not atomic: if
 #' the new value cannot be written, the previous attribute is not restored.
 #' Some formats restrict certain attributes, e.g., netCDF requires
-#' `_FillValue` to have the data type of its array.
+#' `_FillValue` to have the data type of its array. To set the nodata value,
+#' scale, offset or unit of an array, use the methods of class
+#' [`GDALMDArray`][GDALMDArray] rather than the corresponding attributes
+#' (`_FillValue`, `scale_factor`, `add_offset`, `units`), so that the format
+#' driver stores them in its own way.
 #'
 #' \code{$deleteAttribute(path, name)}\cr
 #' Deletes the attribute `name` of the group or array at `path`. Requires
@@ -333,6 +337,7 @@
 #' ds <- mdim_create("netCDF", f_new)
 #' ds$createDimension("/", "x", "HORIZONTAL_X", "EAST", 3, NULL)
 #' x <- ds$createMDArray("/x", "/x", "Float64", NULL)
+#' x$write(c(0.5, 1.5, 2.5), NULL, NULL, NULL)
 #' ds$setAttribute("/", "title", "a new dataset", "")
 #' ds$setAttribute("/x", "units", "degrees_east", "")
 #' x$close()
