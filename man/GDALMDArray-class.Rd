@@ -248,6 +248,12 @@ an array of integer type. \code{NA} in character data is written as an empty
 string. Values are written as given, i.e., scale and offset are not
 applied.
 
+The five methods below set properties of the array. Each returns a
+logical value, \code{TRUE} on success or \code{FALSE} if the property could not be
+set (with an alert, unless the \verb{$quiet} field is \code{TRUE}). As for the set
+methods of class \code{\link{GDALRaster}}, a failure is not an error,
+so test the return value where it matters.
+
 \code{$setNoDataValue(nodata)}\cr
 Sets the nodata value of the array to the numeric value \code{nodata}.
 \code{NA_real_} removes the nodata value (\code{NaN} is a valid nodata value for
@@ -256,8 +262,8 @@ values are written (e.g., netCDF, where it is the fill value).
 
 \code{$setScale(scale)}\cr
 \code{$setOffset(offset)}\cr
-Set the scale and the offset of the array (numeric values), such that
-\code{unscaled_value = stored_value * scale + offset}.
+Set the scale and the offset of the array (finite numeric values), such
+that \code{unscaled_value = stored_value * scale + offset}.
 
 \code{$setUnit(unit)}\cr
 Sets the unit of the values, a character string (e.g., \code{"K"}). With some

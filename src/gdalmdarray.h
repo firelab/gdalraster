@@ -91,11 +91,11 @@ class GDALMDArrayR {
                const Rcpp::Nullable<Rcpp::NumericVector> &start,
                const Rcpp::Nullable<Rcpp::NumericVector> &count,
                const Rcpp::Nullable<Rcpp::NumericVector> &step);
-    void setNoDataValue(double nodata);
-    void setScale(double scale);
-    void setOffset(double offset);
-    void setUnit(const std::string &unit);
-    void setSpatialRef(const std::string &srs);
+    bool setNoDataValue(double nodata);
+    bool setScale(double scale);
+    bool setOffset(double offset);
+    bool setUnit(const std::string &unit);
+    bool setSpatialRef(const std::string &srs);
 
     void close();
     void show() const;

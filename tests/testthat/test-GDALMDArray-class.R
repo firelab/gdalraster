@@ -627,17 +627,24 @@ test_that("write and the set methods work", {
     ds$createDimension("/", "lon", "HORIZONTAL_X", "EAST", 4, NULL)
 
     arr <- ds$createMDArray("/t2m", c("/time", "/lat", "/lon"), "Int16", NULL)
-    arr$setNoDataValue(-32767)
+    expect_true(arr$setNoDataValue(-32767))
     expect_equal(arr$getNoDataValue(), -32767)
-    arr$setScale(0.01)
-    arr$setOffset(273.15)
-    arr$setUnit("K")
-    arr$setSpatialRef("EPSG:4326")
+    expect_true(arr$setScale(0.01))
+    expect_true(arr$setOffset(273.15))
+    expect_true(arr$setUnit("K"))
+    expect_true(arr$setSpatialRef("EPSG:4326"))
     expect_equal(arr$getScale(), 0.01)
     expect_equal(arr$getOffset(), 273.15)
-    expect_error(arr$setScale(NA_real_), "finite")
-    expect_error(arr$setOffset(Inf), "finite")
-    expect_error(arr$setSpatialRef("not an srs"), "'srs'")
+    # a failure to set is FALSE with an alert, not an error
+    arr$quiet <- TRUE
+    expect_false(arr$setScale(NA_real_))
+    expect_false(arr$setOffset(Inf))
+    expect_false(arr$setSpatialRef("not an srs"))
+    arr$quiet <- FALSE
+    expect_message(res <- arr$setScale(NA_real_), "failed to set scale")
+    expect_false(res)
+    expect_equal(arr$getScale(), 0.01)
+    expect_equal(arr$getOffset(), 273.15)
 
     # the whole array, integer with NA as nodata
     v <- 1:24
@@ -734,7 +741,7 @@ test_that("write handles NA with and without a nodata value", {
     expect_identical(int_arr$read(NULL, NULL, NULL), c(1L, NA, 3L, 4L))
     int_arr$write(c(NA, 2), c(0), c(2), NULL)
     expect_identical(int_arr$read(NULL, NULL, NULL), c(NA, 2L, 3L, 4L))
-    int_arr$setNoDataValue(NA_real_)
+    expect_true(int_arr$setNoDataValue(NA_real_))
     expect_true(is.na(int_arr$getNoDataValue()))
     expect_identical(int_arr$read(NULL, NULL, NULL), c(-1L, 2L, 3L, 4L))
 

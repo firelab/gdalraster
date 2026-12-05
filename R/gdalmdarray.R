@@ -238,6 +238,12 @@
 #' string. Values are written as given, i.e., scale and offset are not
 #' applied.
 #'
+#' The five methods below set properties of the array. Each returns a
+#' logical value, `TRUE` on success or `FALSE` if the property could not be
+#' set (with an alert, unless the `$quiet` field is `TRUE`). As for the set
+#' methods of class [`GDALRaster`][GDALRaster], a failure is not an error,
+#' so test the return value where it matters.
+#'
 #' \code{$setNoDataValue(nodata)}\cr
 #' Sets the nodata value of the array to the numeric value `nodata`.
 #' `NA_real_` removes the nodata value (`NaN` is a valid nodata value for
@@ -246,8 +252,8 @@
 #'
 #' \code{$setScale(scale)}\cr
 #' \code{$setOffset(offset)}\cr
-#' Set the scale and the offset of the array (numeric values), such that
-#' `unscaled_value = stored_value * scale + offset`.
+#' Set the scale and the offset of the array (finite numeric values), such
+#' that `unscaled_value = stored_value * scale + offset`.
 #'
 #' \code{$setUnit(unit)}\cr
 #' Sets the unit of the values, a character string (e.g., `"K"`). With some

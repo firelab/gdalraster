@@ -1223,7 +1223,7 @@ void GDALMDArrayR::write(
         Rcpp::stop("write array failed");
 }
 
-void GDALMDArrayR::setNoDataValue(double nodata) {
+bool GDALMDArrayR::setNoDataValue(double nodata) {
     checkUpdateAccess_();
 
     int ok = FALSE;
@@ -1232,36 +1232,48 @@ void GDALMDArrayR::setNoDataValue(double nodata) {
         ok = GDALMDArraySetRawNoDataValue(m_hArray, nullptr);
     else
         ok = GDALMDArraySetNoDataValueAsDouble(m_hArray, nodata);
-    if (!ok)
-        Rcpp::stop("failed to set the nodata value");
+    if (!ok) {
+        if (!quiet)
+            cli_alert_danger_("failed to set nodata value");
+        return false;
+    }
+    return true;
 }
 
-void GDALMDArrayR::setScale(double scale) {
+bool GDALMDArrayR::setScale(double scale) {
     checkUpdateAccess_();
 
-    if (!std::isfinite(scale))
-        Rcpp::stop("'scale' must be a finite number");
-    if (!GDALMDArraySetScale(m_hArray, scale))
-        Rcpp::stop("failed to set the scale");
+    if (!std::isfinite(scale) || !GDALMDArraySetScale(m_hArray, scale)) {
+        if (!quiet)
+            cli_alert_danger_("failed to set scale");
+        return false;
+    }
+    return true;
 }
 
-void GDALMDArrayR::setOffset(double offset) {
+bool GDALMDArrayR::setOffset(double offset) {
     checkUpdateAccess_();
 
-    if (!std::isfinite(offset))
-        Rcpp::stop("'offset' must be a finite number");
-    if (!GDALMDArraySetOffset(m_hArray, offset))
-        Rcpp::stop("failed to set the offset");
+    if (!std::isfinite(offset) || !GDALMDArraySetOffset(m_hArray, offset)) {
+        if (!quiet)
+            cli_alert_danger_("failed to set offset");
+        return false;
+    }
+    return true;
 }
 
-void GDALMDArrayR::setUnit(const std::string &unit) {
+bool GDALMDArrayR::setUnit(const std::string &unit) {
     checkUpdateAccess_();
 
-    if (!GDALMDArraySetUnit(m_hArray, unit.c_str()))
-        Rcpp::stop("failed to set the unit");
+    if (!GDALMDArraySetUnit(m_hArray, unit.c_str())) {
+        if (!quiet)
+            cli_alert_danger_("failed to set unit");
+        return false;
+    }
+    return true;
 }
 
-void GDALMDArrayR::setSpatialRef(const std::string &srs) {
+bool GDALMDArrayR::setSpatialRef(const std::string &srs) {
     checkUpdateAccess_();
 
     // an empty string removes the spatial reference
@@ -1272,14 +1284,20 @@ void GDALMDArrayR::setSpatialRef(const std::string &srs) {
                 OSRSetFromUserInput(hSRS, srs.c_str()) != OGRERR_NONE) {
             if (hSRS != nullptr)
                 OSRDestroySpatialReference(hSRS);
-            Rcpp::stop("failed to import 'srs'");
+            if (!quiet)
+                cli_alert_danger_("failed to import {.arg srs}");
+            return false;
         }
     }
     const int ok = GDALMDArraySetSpatialRef(m_hArray, hSRS);
     if (hSRS != nullptr)
         OSRDestroySpatialReference(hSRS);
-    if (!ok)
-        Rcpp::stop("failed to set the spatial reference");
+    if (!ok) {
+        if (!quiet)
+            cli_alert_danger_("failed to set spatial reference");
+        return false;
+    }
+    return true;
 }
 
 void GDALMDArrayR::close() {
