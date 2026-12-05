@@ -69,6 +69,13 @@
 #' arr$getCoordinateValues(dim)
 #'
 #' arr$read(start, count, step)
+#' arr$write(data, start, count, step)
+#'
+#' arr$setNoDataValue(nodata)
+#' arr$setScale(scale)
+#' arr$setOffset(offset)
+#' arr$setUnit(unit)
+#' arr$setSpatialRef(srs)
 #'
 #' arr$getView(view_expr)
 #' arr$transpose(axes)
@@ -201,6 +208,62 @@
 #' complex types as `complex`, and string arrays as `character`. The nodata
 #' value is returned as `NA`, as is `NaN` for floating point types. Arrays of
 #' compound data type are not supported.
+#'
+#' ## Writing
+#'
+#' The methods below require an array of a dataset open for update, i.e.,
+#' opened with `read_only = FALSE` or created with [mdim_create()]. They have
+#' no return value. An error is raised if the operation fails. An array is
+#' created with \code{GDALMultiDimRaster$createMDArray()}. Changes may not be
+#' written to the file until the dataset is closed, which happens when
+#' \code{$close()} has been called on the `GDALMultiDimRaster` object and on
+#' every array object obtained from it.
+#'
+#' \code{$write(data, start, count, step)}\cr
+#' Writes the whole array, or a hyperslab of it. `start`, `count` and `step`
+#' are as for \code{$read()}, with `start = NULL` and `count = NULL` to write
+#' the whole array. `data` is a vector with one value per element of the
+#' hyperslab, in the same layout as returned by \code{$read()}: the last
+#' dimension varies fastest (C order). Note that this is not the layout of an
+#' \R array, in which the first dimension varies fastest. For an \R array
+#' `a` with its dimensions in the same order as the dimensions of this array,
+#' use `aperm(a)` as `data` (and give `a` its dimensions in reverse order to
+#' avoid the copy). `data` may be a numeric, integer, logical, raw or complex
+#' vector for a numeric array (GDAL converts the values to the data type of
+#' the array), and must be a character vector for a string array. `NA` values
+#' are written as the nodata value of the array if it has one (set it with
+#' \code{$setNoDataValue()} before writing). Without a nodata value, `NA` is
+#' written as `NaN` to an array of floating point type, and is an error for
+#' an array of integer type. `NA` in character data is written as an empty
+#' string. Values are written as given, i.e., scale and offset are not
+#' applied.
+#'
+#' The five methods below set properties of the array. Each returns a
+#' logical value, `TRUE` on success or `FALSE` if the property could not be
+#' set (with an alert, unless the `$quiet` field is `TRUE`). As for the set
+#' methods of class [`GDALRaster`][GDALRaster], a failure is not an error,
+#' so test the return value where it matters.
+#'
+#' \code{$setNoDataValue(nodata)}\cr
+#' Sets the nodata value of the array to the numeric value `nodata`.
+#' `NA_real_` removes the nodata value (`NaN` is a valid nodata value for
+#' floating point types). Some formats require this to be done before any
+#' values are written (e.g., netCDF, where it is the fill value).
+#'
+#' \code{$setScale(scale)}\cr
+#' \code{$setOffset(offset)}\cr
+#' Set the scale and the offset of the array (finite numeric values), such
+#' that `unscaled_value = stored_value * scale + offset`.
+#'
+#' \code{$setUnit(unit)}\cr
+#' Sets the unit of the values, a character string (e.g., `"K"`). With some
+#' format drivers, a value that was set is only returned by the corresponding
+#' get method after the dataset is re-opened.
+#'
+#' \code{$setSpatialRef(srs)}\cr
+#' Sets the spatial reference system of the array. `srs` is a character
+#' string in any form accepted by [srs_to_wkt()] (e.g., `"EPSG:4326"` or
+#' WKT), or `""` to remove it.
 #'
 #' ## Derived arrays
 #'

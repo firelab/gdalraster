@@ -616,3 +616,155 @@ test_that("cache works", {
     arr$close()
     ds$close()
 })
+
+test_that("write and the set methods work", {
+    f <- tempfile(fileext = ".nc")
+    on.exit(unlink(f), add = TRUE)
+
+    ds <- mdim_create("netCDF", f)
+    ds$createDimension("/", "time", "TEMPORAL", "", 3, NULL)
+    ds$createDimension("/", "lat", "HORIZONTAL_Y", "NORTH", 2, NULL)
+    ds$createDimension("/", "lon", "HORIZONTAL_X", "EAST", 4, NULL)
+
+    arr <- ds$createMDArray("/t2m", c("/time", "/lat", "/lon"), "Int16", NULL)
+    expect_true(arr$setNoDataValue(-32767))
+    expect_equal(arr$getNoDataValue(), -32767)
+    expect_true(arr$setScale(0.01))
+    expect_true(arr$setOffset(273.15))
+    expect_true(arr$setUnit("K"))
+    expect_true(arr$setSpatialRef("EPSG:4326"))
+    expect_equal(arr$getScale(), 0.01)
+    expect_equal(arr$getOffset(), 273.15)
+    # a failure to set is FALSE with an alert, not an error
+    arr$quiet <- TRUE
+    expect_false(arr$setScale(NA_real_))
+    expect_false(arr$setOffset(Inf))
+    expect_false(arr$setSpatialRef("not an srs"))
+    arr$quiet <- FALSE
+    expect_message(res <- arr$setScale(NA_real_), "failed to set scale")
+    expect_false(res)
+    expect_equal(arr$getScale(), 0.01)
+    expect_equal(arr$getOffset(), 273.15)
+
+    # the whole array, integer with NA as nodata
+    v <- 1:24
+    v[5] <- NA
+    arr$write(v, NULL, NULL, NULL)
+    expect_identical(arr$read(NULL, NULL, NULL), v)
+
+    # hyperslabs: integer, double with NA, logical, raw
+    arr$write(c(100L, 200L), c(2, 1, 0), c(1, 1, 2), NULL)
+    v[21:22] <- c(100L, 200L)
+    arr$write(c(7, NA), c(0, 0, 0), c(1, 1, 2), NULL)
+    v[1:2] <- c(7L, NA)
+    arr$write(c(TRUE, FALSE), c(1, 0, 0), c(1, 1, 2), NULL)
+    v[9:10] <- c(1L, 0L)
+    arr$write(as.raw(c(250, 251)), c(1, 1, 0), c(1, 1, 2), NULL)
+    v[13:14] <- c(250L, 251L)
+    expect_identical(arr$read(NULL, NULL, NULL), v)
+
+    # with a step: every second lon of the last time step, first lat
+    arr$write(c(-5L, -6L), c(2, 0, 0), c(1, 1, 2), c(1, 1, 2))
+    v[c(17, 19)] <- c(-5L, -6L)
+    expect_identical(arr$read(NULL, NULL, NULL), v)
+
+    # through a view
+    v1 <- arr$getView("[1,...]")
+    v1$write(rep(9L, 8), NULL, NULL, NULL)
+    v[9:16] <- 9L
+    expect_identical(arr$read(NULL, NULL, NULL), v)
+    v1$close()
+
+    # argument checks
+    expect_error(arr$write(1:3, NULL, NULL, NULL), "one value per element")
+    expect_error(arr$write(NULL, NULL, NULL, NULL), "one value per element")
+    expect_error(arr$write(1:2, c(0, 0, 0), NULL, NULL), "both")
+    expect_error(arr$write(1:2, c(0, 0), c(1, 2), NULL),
+                 "one value per dimension")
+    expect_error(arr$write(1:2, c(3, 0, 0), c(1, 1, 2), NULL), "out of range")
+    expect_error(arr$write(1:2, c(0, 0, 3), c(1, 1, 2), NULL), "out of range")
+    expect_error(arr$write(c("a", "b"), c(0, 0, 0), c(1, 1, 2), NULL),
+                 "'data' must be")
+    expect_error(arr$write(list(1, 2), c(0, 0, 0), c(1, 1, 2), NULL),
+                 "'data' must be")
+
+    # strings
+    str_arr <- ds$createMDArray("/names", "/lat", "String", NULL)
+    str_arr$write(c("alpha", NA), NULL, NULL, NULL)
+    expect_equal(str_arr$read(NULL, NULL, NULL), c("alpha", ""))
+    expect_error(str_arr$write(1:2, NULL, NULL, NULL), "character")
+
+    str_arr$close()
+    arr$close()
+    expect_error(arr$write(v, NULL, NULL, NULL), "not open")
+    ds$close()
+
+    # as written to the file
+    ds <- new(GDALMultiDimRaster, f)
+    arr <- ds$openMDArray("/t2m")
+    expect_identical(arr$read(NULL, NULL, NULL), v)
+    expect_equal(arr$getNoDataValue(), -32767)
+    expect_equal(arr$getScale(), 0.01)
+    expect_equal(arr$getOffset(), 273.15)
+    expect_equal(arr$getUnit(), "K")
+    expect_true(srs_is_same(arr$getSpatialRef(), "EPSG:4326"))
+    expect_equal(ds$openMDArray("/names")$read(NULL, NULL, NULL),
+                 c("alpha", ""))
+
+    # an array of a read-only dataset, and its views
+    expect_error(arr$write(v, NULL, NULL, NULL), "read-only")
+    expect_error(arr$setNoDataValue(0), "read-only")
+    expect_error(arr$setScale(1), "read-only")
+    expect_error(arr$setOffset(0), "read-only")
+    expect_error(arr$setUnit("m"), "read-only")
+    expect_error(arr$setSpatialRef("EPSG:4326"), "read-only")
+    expect_error(arr$getView("[0,...]")$write(rep(1L, 8), NULL, NULL, NULL),
+                 "read-only")
+    arr$close()
+    ds$close()
+})
+
+test_that("write handles NA with and without a nodata value", {
+    # in memory, as netCDF cannot change the fill value once data is written
+    ds <- mdim_create("MEM", "")
+    ds$createDimension("/", "x", "", "", 4, NULL)
+
+    # integer type: NA needs a nodata value
+    int_arr <- ds$createMDArray("/int", "/x", "Int16", NULL)
+    expect_true(is.na(int_arr$getNoDataValue()))
+    expect_error(int_arr$write(c(1L, NA, 3L, 4L), NULL, NULL, NULL),
+                 "no nodata value")
+    expect_error(int_arr$write(c(1, NA, 3, 4), NULL, NULL, NULL),
+                 "no nodata value")
+    int_arr$setNoDataValue(-1)
+    int_arr$write(c(1L, NA, 3L, 4L), NULL, NULL, NULL)
+    expect_identical(int_arr$read(NULL, NULL, NULL), c(1L, NA, 3L, 4L))
+    int_arr$write(c(NA, 2), c(0), c(2), NULL)
+    expect_identical(int_arr$read(NULL, NULL, NULL), c(NA, 2L, 3L, 4L))
+    expect_true(int_arr$setNoDataValue(NA_real_))
+    expect_true(is.na(int_arr$getNoDataValue()))
+    expect_identical(int_arr$read(NULL, NULL, NULL), c(-1L, 2L, 3L, 4L))
+
+    # floating point: NA is NaN without a nodata value, else the nodata value
+    flt <- ds$createMDArray("/flt", "/x", "Float64", NULL)
+    flt$write(c(1.5, NA, 3.5, 4.5), NULL, NULL, NULL)
+    expect_equal(flt$read(NULL, NULL, NULL), c(1.5, NA, 3.5, 4.5))
+    flt$write(c(1L, NA), c(0), c(2), NULL)
+    expect_equal(flt$read(NULL, NULL, NULL), c(1, NA, 3.5, 4.5))
+    flt$setNoDataValue(-9999)
+    flt$write(c(NA, 2.5), c(0), c(2), NULL)
+    expect_equal(flt$read(NULL, NULL, NULL), c(NA, 2.5, 3.5, 4.5))
+    flt$setNoDataValue(NA_real_)
+    expect_equal(flt$read(NULL, NULL, NULL), c(-9999, 2.5, 3.5, 4.5))
+
+    # complex
+    cplx <- ds$createMDArray("/cplx", "/x", "CFloat64", NULL)
+    z <- complex(real = 1:4, imaginary = 4:1)
+    cplx$write(z, NULL, NULL, NULL)
+    expect_equal(cplx$read(NULL, NULL, NULL), z)
+
+    int_arr$close()
+    flt$close()
+    cplx$close()
+    ds$close()
+})

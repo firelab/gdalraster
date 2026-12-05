@@ -73,6 +73,13 @@ arr$getInfo()
 arr$getCoordinateValues(dim)
 
 arr$read(start, count, step)
+arr$write(data, start, count, step)
+
+arr$setNoDataValue(nodata)
+arr$setScale(scale)
+arr$setOffset(offset)
+arr$setUnit(unit)
+arr$setSpatialRef(srs)
 
 arr$getView(view_expr)
 arr$transpose(axes)
@@ -210,6 +217,63 @@ numeric types as \code{double} (64-bit integer values are exact up to 2^53),
 complex types as \code{complex}, and string arrays as \code{character}. The nodata
 value is returned as \code{NA}, as is \code{NaN} for floating point types. Arrays of
 compound data type are not supported.
+}
+
+\subsection{Writing}{
+
+The methods below require an array of a dataset open for update, i.e.,
+opened with \code{read_only = FALSE} or created with \code{\link[=mdim_create]{mdim_create()}}. They have
+no return value. An error is raised if the operation fails. An array is
+created with \code{GDALMultiDimRaster$createMDArray()}. Changes may not be
+written to the file until the dataset is closed, which happens when
+\code{$close()} has been called on the \code{GDALMultiDimRaster} object and on
+every array object obtained from it.
+
+\code{$write(data, start, count, step)}\cr
+Writes the whole array, or a hyperslab of it. \code{start}, \code{count} and \code{step}
+are as for \code{$read()}, with \code{start = NULL} and \code{count = NULL} to write
+the whole array. \code{data} is a vector with one value per element of the
+hyperslab, in the same layout as returned by \code{$read()}: the last
+dimension varies fastest (C order). Note that this is not the layout of an
+\R array, in which the first dimension varies fastest. For an \R array
+\code{a} with its dimensions in the same order as the dimensions of this array,
+use \code{aperm(a)} as \code{data} (and give \code{a} its dimensions in reverse order to
+avoid the copy). \code{data} may be a numeric, integer, logical, raw or complex
+vector for a numeric array (GDAL converts the values to the data type of
+the array), and must be a character vector for a string array. \code{NA} values
+are written as the nodata value of the array if it has one (set it with
+\code{$setNoDataValue()} before writing). Without a nodata value, \code{NA} is
+written as \code{NaN} to an array of floating point type, and is an error for
+an array of integer type. \code{NA} in character data is written as an empty
+string. Values are written as given, i.e., scale and offset are not
+applied.
+
+The five methods below set properties of the array. Each returns a
+logical value, \code{TRUE} on success or \code{FALSE} if the property could not be
+set (with an alert, unless the \verb{$quiet} field is \code{TRUE}). As for the set
+methods of class \code{\link{GDALRaster}}, a failure is not an error,
+so test the return value where it matters.
+
+\code{$setNoDataValue(nodata)}\cr
+Sets the nodata value of the array to the numeric value \code{nodata}.
+\code{NA_real_} removes the nodata value (\code{NaN} is a valid nodata value for
+floating point types). Some formats require this to be done before any
+values are written (e.g., netCDF, where it is the fill value).
+
+\code{$setScale(scale)}\cr
+\code{$setOffset(offset)}\cr
+Set the scale and the offset of the array (finite numeric values), such
+that \code{unscaled_value = stored_value * scale + offset}.
+
+\code{$setUnit(unit)}\cr
+Sets the unit of the values, a character string (e.g., \code{"K"}). With some
+format drivers, a value that was set is only returned by the corresponding
+get method after the dataset is re-opened.
+
+\code{$setSpatialRef(srs)}\cr
+Sets the spatial reference system of the array. \code{srs} is a character
+string in any form accepted by \code{\link[=srs_to_wkt]{srs_to_wkt()}} (e.g., \code{"EPSG:4326"} or
+WKT), or \code{""} to remove it.
 }
 
 \subsection{Derived arrays}{

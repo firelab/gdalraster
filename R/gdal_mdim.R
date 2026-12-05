@@ -623,7 +623,8 @@ mdim_block_refs <- function(x, start = NULL, count = NULL) {
 #' GDAL Multidimensional Raster Data Model (e.g., netCDF, Zarr, or the
 #' in-memory MEM format), and returns it open for update as an object of class
 #' [`GDALMultiDimRaster`][GDALMultiDimRaster]. Dimensions, arrays, groups and
-#' attributes are then added with methods of that class.
+#' attributes are then added with methods of that class, and values are
+#' written with \code{$write()} of class [`GDALMDArray`][GDALMDArray].
 #' Wrapper of `GDALCreateMultiDimensional()` in the GDAL API. Requires
 #' GDAL >= 3.2. **This function is experimental**. Its interface may change
 #' in future releases.
@@ -659,7 +660,6 @@ mdim_block_refs <- function(x, start = NULL, count = NULL) {
 #' @examplesIf gdal_version_num() >= gdal_compute_version(3, 2, 0) && isTRUE(gdal_formats("netCDF")$multidim_raster)
 #' f <- tempfile(fileext = ".nc")
 #' ds <- mdim_create("netCDF", f)
-#' ds
 #'
 #' ds$createDimension("/", "time", "TEMPORAL", "", 2, NULL)
 #' ds$createDimension("/", "lat", "HORIZONTAL_Y", "NORTH", 2, NULL)
@@ -667,19 +667,29 @@ mdim_block_refs <- function(x, start = NULL, count = NULL) {
 #'
 #' # coordinate arrays, named as their dimensions
 #' time <- ds$createMDArray("/time", "/time", "Int32", NULL)
-#' ds$setAttribute("/time", "units", "days since 2020-01-01", "")
+#' time$write(c(0, 1), NULL, NULL, NULL)
+#' time$setUnit("days since 2020-01-01")
 #' lat <- ds$createMDArray("/lat", "/lat", "Float64", NULL)
-#' ds$setAttribute("/lat", "units", "degrees_north", "")
+#' lat$write(c(-42, -43), NULL, NULL, NULL)
+#' lat$setUnit("degrees_north")
 #' lon <- ds$createMDArray("/lon", "/lon", "Float64", NULL)
-#' ds$setAttribute("/lon", "units", "degrees_east", "")
+#' lon$write(c(146, 147, 148), NULL, NULL, NULL)
+#' lon$setUnit("degrees_east")
 #'
-#' # a data array of Int16, one block per time step, compressed
+#' # a data array, stored as Int16 with a scale and offset
 #' sst <- ds$createMDArray("/sst", c("/time", "/lat", "/lon"), "Int16",
 #'                         c("BLOCKSIZE=1,2,3", "COMPRESS=DEFLATE"))
+#' sst$setNoDataValue(-32768)
+#' sst$setScale(0.01)
+#' sst$setOffset(273.15)
+#' sst$setUnit("K")
+#' sst$setSpatialRef("EPSG:4326")
 #' ds$setAttribute("/sst", "long_name", "sea surface temperature", "")
-#' ds$setAttribute("/sst", "valid_range", c(-200L, 4000L), "Int16")
 #' ds$setAttribute("/", "title", "mdim_create() example", "")
-#' sst
+#'
+#' # one time step at a time, values in C order (lon varies fastest)
+#' sst$write(c(1510, 1520, NA, 1410, 1420, 1430), c(0, 0, 0), c(1, 2, 3), NULL)
+#' sst$write(c(1515, 1525, NA, 1415, 1425, 1435), c(1, 0, 0), c(1, 2, 3), NULL)
 #'
 #' # close the arrays and the dataset to write the file
 #' time$close()
@@ -688,11 +698,9 @@ mdim_block_refs <- function(x, start = NULL, count = NULL) {
 #' sst$close()
 #' ds$close()
 #'
-#' ds <- new(GDALMultiDimRaster, f)
-#' ds$getMDArrayNames("/")
-#' ds$getDimensions("/sst")
-#' ds$getAttributes("/sst")
-#' ds$close()
+#' # the first time step, as stored
+#' x <- mdim_read(f, "sst", start = c(0, 0, 0), count = c(1, 2, 3))
+#' matrix(x, nrow = 2, byrow = TRUE)
 #' \dontshow{unlink(f)}
 #' @export
 mdim_create <- function(format, dst_filename, root_group_options = NULL,

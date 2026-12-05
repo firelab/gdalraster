@@ -70,21 +70,15 @@ static Rcpp::NumericVector stats_to_vector_(bool ok, double dfMin,
     return out;
 }
 
-// Read a hyperslab from hArray. start, count and step have one value per
-// dimension, in the array's own order. Empty start and count read the whole
-// array. Values are returned as a plain vector in C order (last dimension
-// varies fastest), following GDALRaster$read(): integer types that fit in
-// int32 as integer (or Byte as raw if read_byte_as_raw), other real types as
-// double, complex types as complex, strings as character. The nodata value
-// is replaced with NA (and NaN with NA for floating point types).
-SEXP mdim_read_array_(GDALMDArrayH hArray,
-                      const Rcpp::NumericVector &start,
-                      const Rcpp::NumericVector &count,
-                      const Rcpp::Nullable<Rcpp::NumericVector> &step,
-                      bool read_byte_as_raw) {
-
-    if (hArray == nullptr)
-        Rcpp::stop("array is not open");
+// Check start, count and step of a hyperslab against the dimensions of hArray,
+// and convert to the types of GDALMDArrayRead() and GDALMDArrayWrite(). Empty
+// start and count give the whole array. Returns the number of elements.
+static R_xlen_t resolve_hyperslab_(
+        GDALMDArrayH hArray, const Rcpp::NumericVector &start,
+        const Rcpp::NumericVector &count,
+        const Rcpp::Nullable<Rcpp::NumericVector> &step,
+        std::vector<GUInt64> &anStart, std::vector<size_t> &anCount,
+        std::vector<GInt64> &anStep) {
 
     const size_t nDims = GDALMDArrayGetDimensionCount(hArray);
 
@@ -97,9 +91,9 @@ SEXP mdim_read_array_(GDALMDArrayH hArray,
     if (pahDims != nullptr)
         GDALReleaseDimensions(pahDims, nDimCount);
 
-    std::vector<GUInt64> anStart(nDims, 0);
-    std::vector<size_t> anCount(nDims, 1);
-    std::vector<GInt64> anStep(nDims, 1);
+    anStart.assign(nDims, 0);
+    anCount.assign(nDims, 1);
+    anStep.assign(nDims, 1);
 
     if (start.size() == 0 && count.size() == 0) {
         for (size_t i = 0; i < nDims; ++i)
@@ -137,11 +131,11 @@ SEXP mdim_read_array_(GDALMDArrayH hArray,
                            "dimension " + std::to_string(i + 1));
             }
             anStep[i] = static_cast<GInt64>(step_in[i]);
-            // last index read must be inside the dimension
+            // last index must be inside the dimension
             const double dfLast = static_cast<double>(anStart[i]) +
                     (static_cast<double>(anCount[i]) - 1) * step_in[i];
             if (dfLast < 0 || dfLast > dfSize - 1)
-                Rcpp::stop("'start', 'count' and 'step' read outside of "
+                Rcpp::stop("'start', 'count' and 'step' are outside of "
                            "dimension " + std::to_string(i + 1));
         }
     }
@@ -160,8 +154,32 @@ SEXP mdim_read_array_(GDALMDArrayH hArray,
     for (size_t i = 0; i < nDims; ++i)
         dfTotal *= static_cast<double>(anCount[i]);
     if (dfTotal > static_cast<double>(R_XLEN_T_MAX))
-        Rcpp::stop("requested read is too large for an R vector");
-    const R_xlen_t nElems = static_cast<R_xlen_t>(dfTotal);
+        Rcpp::stop("requested hyperslab is too large for an R vector");
+    return static_cast<R_xlen_t>(dfTotal);
+}
+
+// Read a hyperslab from hArray. start, count and step have one value per
+// dimension, in the array's own order. Empty start and count read the whole
+// array. Values are returned as a plain vector in C order (last dimension
+// varies fastest), following GDALRaster$read(): integer types that fit in
+// int32 as integer (or Byte as raw if read_byte_as_raw), other real types as
+// double, complex types as complex, strings as character. The nodata value
+// is replaced with NA (and NaN with NA for floating point types).
+SEXP mdim_read_array_(GDALMDArrayH hArray,
+                      const Rcpp::NumericVector &start,
+                      const Rcpp::NumericVector &count,
+                      const Rcpp::Nullable<Rcpp::NumericVector> &step,
+                      bool read_byte_as_raw) {
+
+    if (hArray == nullptr)
+        Rcpp::stop("array is not open");
+
+    std::vector<GUInt64> anStart;
+    std::vector<size_t> anCount;
+    std::vector<GInt64> anStep;
+    const R_xlen_t nElems = resolve_hyperslab_(hArray, start, count, step,
+                                               anStart, anCount, anStep);
+    const size_t nDims = anStart.size();
 
     const GUInt64 *panStart = nDims > 0 ? anStart.data() : nullptr;
     const size_t *panCount = nDims > 0 ? anCount.data() : nullptr;
@@ -1052,6 +1070,236 @@ Rcpp::DataFrame GDALMDArrayR::getRawBlockRefs(
 #endif
 }
 
+void GDALMDArrayR::write(
+        const Rcpp::RObject &data,
+        const Rcpp::Nullable<Rcpp::NumericVector> &start,
+        const Rcpp::Nullable<Rcpp::NumericVector> &count,
+        const Rcpp::Nullable<Rcpp::NumericVector> &step) {
+    checkUpdateAccess_();
+
+    // NULL start and count write the whole array
+    if (start.isNull() != count.isNull())
+        Rcpp::stop("'start' and 'count' must both be given, or both NULL");
+
+    Rcpp::NumericVector start_in = Rcpp::NumericVector::create();
+    Rcpp::NumericVector count_in = Rcpp::NumericVector::create();
+    if (start.isNotNull()) {
+        start_in = Rcpp::NumericVector(start);
+        count_in = Rcpp::NumericVector(count);
+        if (start_in.size() == 0 || count_in.size() == 0)
+            Rcpp::stop("'start' and 'count' must have one value per "
+                       "dimension, or be NULL");
+    }
+
+    std::vector<GUInt64> anStart;
+    std::vector<size_t> anCount;
+    std::vector<GInt64> anStep;
+    const R_xlen_t nElems = resolve_hyperslab_(m_hArray, start_in, count_in,
+                                               step, anStart, anCount, anStep);
+    const size_t nDims = anStart.size();
+    const GUInt64 *panStart = nDims > 0 ? anStart.data() : nullptr;
+    const size_t *panCount = nDims > 0 ? anCount.data() : nullptr;
+    const GInt64 *panStep = nDims > 0 ? anStep.data() : nullptr;
+
+    if (data.isNULL() || Rf_xlength(data) != nElems) {
+        Rcpp::stop("'data' must have one value per element to write (" +
+                   std::to_string(nElems) + ")");
+    }
+
+    GDALExtendedDataTypeH hDT = GDALMDArrayGetDataType(m_hArray);
+    const GDALExtendedDataTypeClass eClass = GDALExtendedDataTypeGetClass(hDT);
+    GDALDataType eDT = GDT_Unknown;
+    if (eClass == GEDTC_NUMERIC)
+        eDT = GDALExtendedDataTypeGetNumericDataType(hDT);
+    GDALExtendedDataTypeRelease(hDT);
+
+    int ok = FALSE;
+
+    if (eClass == GEDTC_STRING) {
+        if (!Rcpp::is<Rcpp::CharacterVector>(data))
+            Rcpp::stop("'data' must be a character vector for a string array");
+        const Rcpp::CharacterVector v(data);
+        // NA is written as an empty string
+        std::vector<const char *> buf(nElems, "");
+        for (R_xlen_t i = 0; i < nElems; ++i) {
+            if (!Rcpp::CharacterVector::is_na(v[i]))
+                buf[i] = v[i];
+        }
+        GDALExtendedDataTypeH hBufDT = GDALExtendedDataTypeCreateString(0);
+        ok = GDALMDArrayWrite(m_hArray, panStart, panCount, panStep, nullptr,
+                              hBufDT, buf.data(), nullptr, 0);
+        GDALExtendedDataTypeRelease(hBufDT);
+        if (!ok)
+            Rcpp::stop("write array failed");
+        return;
+    }
+
+    if (eClass != GEDTC_NUMERIC)
+        Rcpp::stop("arrays of compound data type are not supported");
+
+    // NA in the data is written as the nodata value of the array, or as NaN
+    // for a floating point array that has no nodata value
+    int bHasNoData = FALSE;
+    const double dfNoData =
+        GDALMDArrayGetNoDataValueAsDouble(m_hArray, &bHasNoData);
+    const bool is_floating = GDALDataTypeIsFloating(eDT) ||
+                             GDALDataTypeIsComplex(eDT);
+
+    GDALDataType eBufDT = GDT_Unknown;
+    const void *pBuf = nullptr;
+    std::vector<int> anBuf;
+    std::vector<double> adfBuf;
+
+    if (Rcpp::is<Rcpp::RawVector>(data)) {
+        eBufDT = GDT_Byte;
+        pBuf = RAW(data);
+    }
+    else if (Rcpp::is<Rcpp::IntegerVector>(data) ||
+             Rcpp::is<Rcpp::LogicalVector>(data)) {
+        // logical and integer vectors have the same storage, and NA value
+        const int *panData = Rcpp::is<Rcpp::IntegerVector>(data) ?
+                             INTEGER(data) : LOGICAL(data);
+        eBufDT = GDT_Int32;
+        pBuf = panData;
+        if (std::find(panData, panData + nElems, NA_INTEGER) !=
+                panData + nElems) {
+            if (bHasNoData && std::isfinite(dfNoData) &&
+                    dfNoData >= std::numeric_limits<int>::min() &&
+                    dfNoData <= std::numeric_limits<int>::max()) {
+                anBuf.assign(panData, panData + nElems);
+                std::replace(anBuf.begin(), anBuf.end(), NA_INTEGER,
+                             static_cast<int>(dfNoData));
+                pBuf = anBuf.data();
+            }
+            else if (is_floating) {
+                adfBuf.resize(nElems);
+                for (R_xlen_t i = 0; i < nElems; ++i) {
+                    if (panData[i] == NA_INTEGER)
+                        adfBuf[i] = bHasNoData ? dfNoData :
+                                    std::numeric_limits<double>::quiet_NaN();
+                    else
+                        adfBuf[i] = panData[i];
+                }
+                eBufDT = GDT_Float64;
+                pBuf = adfBuf.data();
+            }
+            else {
+                Rcpp::stop("'data' has NA but the array has no nodata value");
+            }
+        }
+    }
+    else if (Rcpp::is<Rcpp::NumericVector>(data)) {
+        const double *padfData = REAL(data);
+        eBufDT = GDT_Float64;
+        pBuf = padfData;
+        const bool use_nodata = bHasNoData && !std::isnan(dfNoData);
+        if ((use_nodata || !is_floating) &&
+                std::any_of(padfData, padfData + nElems,
+                            [](double x) { return std::isnan(x); })) {
+            if (!use_nodata)
+                Rcpp::stop("'data' has NA but the array has no nodata value");
+            adfBuf.assign(padfData, padfData + nElems);
+            for (double &val : adfBuf) {
+                if (std::isnan(val))
+                    val = dfNoData;
+            }
+            pBuf = adfBuf.data();
+        }
+    }
+    else if (Rcpp::is<Rcpp::ComplexVector>(data)) {
+        eBufDT = GDT_CFloat64;
+        pBuf = COMPLEX(data);
+    }
+    else {
+        Rcpp::stop("'data' must be a numeric, integer, logical, raw or "
+                   "complex vector for a numeric array");
+    }
+
+    GDALExtendedDataTypeH hBufDT = GDALExtendedDataTypeCreate(eBufDT);
+    ok = GDALMDArrayWrite(m_hArray, panStart, panCount, panStep, nullptr,
+                          hBufDT, pBuf, nullptr, 0);
+    GDALExtendedDataTypeRelease(hBufDT);
+    if (!ok)
+        Rcpp::stop("write array failed");
+}
+
+bool GDALMDArrayR::setNoDataValue(double nodata) {
+    checkUpdateAccess_();
+
+    int ok = FALSE;
+    // NA removes the nodata value (NaN is a valid nodata value)
+    if (Rcpp::NumericVector::is_na(nodata) && !R_IsNaN(nodata))
+        ok = GDALMDArraySetRawNoDataValue(m_hArray, nullptr);
+    else
+        ok = GDALMDArraySetNoDataValueAsDouble(m_hArray, nodata);
+    if (!ok) {
+        if (!quiet)
+            cli_alert_danger_("failed to set nodata value");
+        return false;
+    }
+    return true;
+}
+
+bool GDALMDArrayR::setScale(double scale) {
+    checkUpdateAccess_();
+
+    if (!std::isfinite(scale) || !GDALMDArraySetScale(m_hArray, scale)) {
+        if (!quiet)
+            cli_alert_danger_("failed to set scale");
+        return false;
+    }
+    return true;
+}
+
+bool GDALMDArrayR::setOffset(double offset) {
+    checkUpdateAccess_();
+
+    if (!std::isfinite(offset) || !GDALMDArraySetOffset(m_hArray, offset)) {
+        if (!quiet)
+            cli_alert_danger_("failed to set offset");
+        return false;
+    }
+    return true;
+}
+
+bool GDALMDArrayR::setUnit(const std::string &unit) {
+    checkUpdateAccess_();
+
+    if (!GDALMDArraySetUnit(m_hArray, unit.c_str())) {
+        if (!quiet)
+            cli_alert_danger_("failed to set unit");
+        return false;
+    }
+    return true;
+}
+
+bool GDALMDArrayR::setSpatialRef(const std::string &srs) {
+    checkUpdateAccess_();
+
+    // an empty string removes the spatial reference
+    OGRSpatialReferenceH hSRS = nullptr;
+    if (!srs.empty()) {
+        hSRS = OSRNewSpatialReference(nullptr);
+        if (hSRS == nullptr ||
+                OSRSetFromUserInput(hSRS, srs.c_str()) != OGRERR_NONE) {
+            if (hSRS != nullptr)
+                OSRDestroySpatialReference(hSRS);
+            if (!quiet)
+                cli_alert_danger_("failed to import {.arg srs}");
+            return false;
+        }
+    }
+    const int ok = GDALMDArraySetSpatialRef(m_hArray, hSRS);
+    if (hSRS != nullptr)
+        OSRDestroySpatialReference(hSRS);
+    if (!ok) {
+        if (!quiet)
+            cli_alert_danger_("failed to set spatial reference");
+        return false;
+    }
+    return true;
+}
+
 void GDALMDArrayR::close() {
     if (m_hArray != nullptr) {
         GDALMDArrayRelease(m_hArray);
@@ -1122,6 +1370,17 @@ void GDALMDArrayR::checkAccess_() const {
         Rcpp::stop("array is not open");
 }
 
+void GDALMDArrayR::checkUpdateAccess_() const {
+    checkAccess_();
+
+    if (!m_update)
+        Rcpp::stop("dataset is read-only");
+}
+
+void GDALMDArrayR::setUpdate_(bool update) {
+    m_update = update;
+}
+
 void GDALMDArrayR::setHandles_(GDALMDArrayH hArray, GDALDatasetH hDS) {
     close();
     m_hArray = hArray;
@@ -1142,6 +1401,7 @@ GDALMDArrayR *GDALMDArrayR::newDerived_(GDALMDArrayH hDerived,
 
     auto arr = std::make_unique<GDALMDArrayR>();
     arr->setHandles_(hDerived, m_hDataset);
+    arr->setUpdate_(m_update);
     arr->readByteAsRaw = this->readByteAsRaw;
     arr->quiet = this->quiet;
     // a returned pointer to an exposed class is owned by R (see openMDArray())
@@ -1223,6 +1483,18 @@ RCPP_MODULE(mod_GDALMDArray) {
         "Return the file location of one stored block")
     .const_method("getRawBlockRefs", &GDALMDArrayR::getRawBlockRefs,
         "Return the file locations of stored blocks as a data frame")
+    .method("write", &GDALMDArrayR::write,
+        "Write a hyperslab of values")
+    .method("setNoDataValue", &GDALMDArrayR::setNoDataValue,
+        "Set the nodata value of the array")
+    .method("setScale", &GDALMDArrayR::setScale,
+        "Set the scale of the array")
+    .method("setOffset", &GDALMDArrayR::setOffset,
+        "Set the offset of the array")
+    .method("setUnit", &GDALMDArrayR::setUnit,
+        "Set the unit of the array")
+    .method("setSpatialRef", &GDALMDArrayR::setSpatialRef,
+        "Set the spatial reference of the array")
     .method("close", &GDALMDArrayR::close,
         "Release the array and the dataset reference")
     .const_method("show", &GDALMDArrayR::show,
