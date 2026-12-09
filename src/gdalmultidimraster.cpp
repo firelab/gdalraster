@@ -467,6 +467,7 @@ GDALMDArrayR *GDALMultiDimRaster::openMDArray(const std::string &path) const {
     GDALMDArrayH hArray = openMDArray_(path, true);
     auto arr = std::make_unique<GDALMDArrayR>();
     arr->setHandles_(hArray, m_hDataset);
+    arr->setUpdate_(m_eAccess == GA_Update);
     // a returned pointer to an exposed class is owned by R, which deletes it
     // when the R object is garbage collected (no copy, see the Rcpp modules
     // vignette, RcppCore/Rcpp#1533)
@@ -607,6 +608,7 @@ GDALMDArrayR *GDALMultiDimRaster::createMDArray(
 
     auto arr = std::make_unique<GDALMDArrayR>();
     arr->setHandles_(hArray, m_hDataset);
+    arr->setUpdate_(m_eAccess == GA_Update);
     return arr.release();
 }
 
