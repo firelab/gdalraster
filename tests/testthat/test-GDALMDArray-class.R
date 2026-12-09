@@ -768,3 +768,17 @@ test_that("write handles NA with and without a nodata value", {
     cplx$close()
     ds$close()
 })
+
+test_that("write on an array with a dimension of size 0 is an error", {
+    f <- tempfile(fileext = ".nc")
+    on.exit(unlink(f), add = TRUE)
+    ds <- mdim_create("netCDF", f)
+    # an unlimited dimension has size 0 until it is extended
+    ds$createDimension("/", "time", "TEMPORAL", "", 2, "UNLIMITED=YES")
+    arr <- ds$createMDArray("/v", "/time", "Float64", NULL)
+    skip_if(arr$getDimensions()$size != 0)
+    expect_error(arr$write(numeric(0), NULL, NULL, NULL), "size 0")
+    expect_error(arr$write(c(1, 2), NULL, NULL, NULL), "size 0")
+    arr$close()
+    ds$close()
+})

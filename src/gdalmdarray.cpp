@@ -1101,6 +1101,10 @@ void GDALMDArrayR::write(
     const size_t *panCount = nDims > 0 ? anCount.data() : nullptr;
     const GInt64 *panStep = nDims > 0 ? anStep.data() : nullptr;
 
+    // only for the whole array (NULL start and count), 'count' is >= 1
+    if (nElems == 0)
+        Rcpp::stop("nothing to write: the array has a dimension of size 0");
+
     if (data.isNULL() || Rf_xlength(data) != nElems) {
         Rcpp::stop("'data' must have one value per element to write (" +
                    std::to_string(nElems) + ")");
@@ -1152,13 +1156,13 @@ void GDALMDArrayR::write(
 
     if (Rcpp::is<Rcpp::RawVector>(data)) {
         eBufDT = GDT_Byte;
-        pBuf = RAW(data);
+        pBuf = RAW_RO(data);
     }
     else if (Rcpp::is<Rcpp::IntegerVector>(data) ||
              Rcpp::is<Rcpp::LogicalVector>(data)) {
         // logical and integer vectors have the same storage, and NA value
         const int *panData = Rcpp::is<Rcpp::IntegerVector>(data) ?
-                             INTEGER(data) : LOGICAL(data);
+                             INTEGER_RO(data) : LOGICAL_RO(data);
         eBufDT = GDT_Int32;
         pBuf = panData;
         if (std::find(panData, panData + nElems, NA_INTEGER) !=
@@ -1189,7 +1193,7 @@ void GDALMDArrayR::write(
         }
     }
     else if (Rcpp::is<Rcpp::NumericVector>(data)) {
-        const double *padfData = REAL(data);
+        const double *padfData = REAL_RO(data);
         eBufDT = GDT_Float64;
         pBuf = padfData;
         const bool use_nodata = bHasNoData && !std::isnan(dfNoData);
@@ -1208,7 +1212,7 @@ void GDALMDArrayR::write(
     }
     else if (Rcpp::is<Rcpp::ComplexVector>(data)) {
         eBufDT = GDT_CFloat64;
-        pBuf = COMPLEX(data);
+        pBuf = COMPLEX_RO(data);
     }
     else {
         Rcpp::stop("'data' must be a numeric, integer, logical, raw or "
