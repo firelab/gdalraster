@@ -1,6 +1,6 @@
-# gdalraster 2.7.0.9060 (dev)
+# gdalraster 2.7.0.9070 (dev)
 
-* class `GDALMDArray`: add `$resize()` to grow an array along its dimensions (e.g., an unlimited netCDF dimension, or any dimension of a Zarr array), so that data can be appended with `$write()`, requires GDAL >= 3.7 (2026-12-09)
+* class `GDALMDArray`: add `$resize()` to grow an array along its dimensions (e.g., an unlimited netCDF dimension, or any dimension of a Zarr array), so that data can be appended with `$write()`, requires GDAL >= 3.7 (#1050) (2026-12-09)
 
 * class `GDALMDArray`: add `$write()` to write an array or a hyperslab of it, and `$setNoDataValue()`, `$setScale()`, `$setOffset()`, `$setUnit()` and `$setSpatialRef()`, for an array of a dataset open for update (#1048) (2026-12-03)
 
