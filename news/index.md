@@ -1,6 +1,11 @@
 # Changelog
 
-## gdalraster 2.7.0.9070 (dev)
+## gdalraster 2.7.0.9071 (dev)
+
+- fix {cli} formatting of GDAL error/debug messages containing curly
+  braces (fixes
+  [\#1049](https://github.com/firelab/gdalraster/issues/1049))
+  (2026-12-09)
 
 - class `GDALMDArray`: add `$resize()` to grow an array along its
   dimensions (e.g., an unlimited netCDF dimension, or any dimension of a
