@@ -37,12 +37,19 @@
 using std::string_literals::operator""s;
 
 void gdal_error_handler_r(CPLErr err_class, int err_no, const char *msg) {
+    CPLString msg_cli = "";
+    if (msg) {
+        msg_cli = CPLString(msg);
+        msg_cli.replaceAll("{", "{{");
+        msg_cli.replaceAll("}", "}}");
+    }
+
     switch (err_class) {
         case CE_None:
         break;
 
         case CE_Debug:
-            cli_alert_info_("GDAL DEBUG: "s + msg);
+            cli_alert_info_("GDAL DEBUG: "s + msg_cli);
         break;
 
         case CE_Warning:
@@ -56,7 +63,7 @@ void gdal_error_handler_r(CPLErr err_class, int err_no, const char *msg) {
             }
             else {
                 cli_alert_warning_("GDAL WARNING "s + std::to_string(err_no) +
-                                   ": " + msg);
+                                   ": " + msg_cli);
             }
         }
         break;
@@ -72,7 +79,7 @@ void gdal_error_handler_r(CPLErr err_class, int err_no, const char *msg) {
             }
             else {
                 cli_alert_danger_("GDAL FAILURE "s + std::to_string(err_no) +
-                                  ": " + msg);
+                                  ": " + msg_cli);
             }
         }
         break;
@@ -80,14 +87,14 @@ void gdal_error_handler_r(CPLErr err_class, int err_no, const char *msg) {
         case CE_Fatal:
         {
             cli_alert_danger_("GDAL FATAL ERROR "s + std::to_string(err_no) +
-                              ": " + msg);
+                              ": " + msg_cli);
             Rcpp::stop("aborted for GDAL fatal error");
         }
         break;
 
         default:
             cli_alert_warning_("UNKNOWN GDAL ERROR CLASS "s +
-                               std::to_string(err_no) + ": " + msg);
+                               std::to_string(err_no) + ": " + msg_cli);
 
         break;
     }
