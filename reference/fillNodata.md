@@ -95,6 +95,9 @@ file.copy(f,  mod_file)
 #> [1] TRUE
 
 fillNodata(mod_file, band = 1)
+#>  ■                                  0% |  ETA:  0s
+#> ✔ Done (13ms)
+#> 
 
 mod_tbl = buildRAT(mod_file)
 #> ℹ scanning raster...

@@ -92,7 +92,7 @@ tcc_file <- calc(expr = "ifelse(CANCOV == -9999, 255, CANCOV)",
                  dtName = "Byte",
                  nodata_value = 255,
                  setRasterNodataValue = TRUE)
-#> ℹ output written to: "/tmp/RtmpLnFIlN/rastcalc24c431809ebd.tif"
+#> ℹ output written to: "/tmp/Rtmp61ZRse/rastcalc25fb5c5894eb.tif"
 
 ds_tcc <- new(GDALRaster, tcc_file, read_only=FALSE)
 
