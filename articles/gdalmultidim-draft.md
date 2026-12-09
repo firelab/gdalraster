@@ -21,8 +21,8 @@ As of 2026-11-25:
 | 4 | `$getResampled()`, `$getGridded()` | merged ([\#1039](https://github.com/firelab/gdalraster/pull/1039)) |
 | 5 | `$adviseRead()`, `$getProcessingChunkSize()`, `$getStatistics()`, `$computeStatistics()`, `$cache()`; [`mdim_chunk_index()`](https://firelab.github.io/gdalraster/reference/mdim_chunk_index.md) | merged ([\#1040](https://github.com/firelab/gdalraster/pull/1040)) |
 | 6 | `$getRawBlockInfo()`, `$getRawBlockRefs()`; [`mdim_block_refs()`](https://firelab.github.io/gdalraster/reference/mdim_block_refs.md) (GDAL \>= 3.12) | merged ([\#1043](https://github.com/firelab/gdalraster/pull/1043)) |
-| 7a | creating: [`mdim_create()`](https://firelab.github.io/gdalraster/reference/mdim_create.md); `$createGroup()`, `$createDimension()`, `$createMDArray()`, `$setAttribute()`, `$deleteAttribute()` | this update |
-| 7b | writing: `$write()` and the `$set*()` methods of `GDALMDArray` | planned |
+| 7a | creating: [`mdim_create()`](https://firelab.github.io/gdalraster/reference/mdim_create.md); `$createGroup()`, `$createDimension()`, `$createMDArray()`, `$setAttribute()`, `$deleteAttribute()` | merged ([\#1045](https://github.com/firelab/gdalraster/pull/1045)) |
+| 7b | writing: `$write()` and the `$set*()` methods of `GDALMDArray` | this update |
 | 8 | `GDALAlg` integration and a package vignette | planned |
 
 See
@@ -268,11 +268,11 @@ class GDALMDArrayR {  // exposed to R as GDALMDArray
                const Rcpp::Nullable<Rcpp::NumericVector> &start,
                const Rcpp::Nullable<Rcpp::NumericVector> &count,
                const Rcpp::Nullable<Rcpp::NumericVector> &step);
-    void setNoDataValue(double nodata);
-    void setScale(double scale);
-    void setOffset(double offset);
-    void setUnit(const std::string &unit);
-    void setSpatialRef(const std::string &srs);
+    bool setNoDataValue(double nodata);
+    bool setScale(double scale);
+    bool setOffset(double offset);
+    bool setUnit(const std::string &unit);
+    bool setSpatialRef(const std::string &srs);
 
     // derived arrays, each returns a new GDALMDArray (PR 3, PR 4)
     GDALMDArrayR *getView(const std::string &view_expr) const;

@@ -270,14 +270,14 @@ as its unit). `options` is a character vector of driver-specific
 
 `$createMDArray(path, dim_paths, data_type, options)`  
 Creates an array and returns it as an object of class
-[`GDALMDArray`](https://firelab.github.io/gdalraster/reference/GDALMDArray-class.md).
-`path` is the full path of the new array, e.g., `"/temperature"`. Its
-parent group must exist. `dim_paths` is a character vector of the full
-paths of its dimensions, in order, e.g., `c("/time", "/lat", "/lon")`
-(see `$createDimension()`), or `NULL` (or `character(0)`) for an array
-with no dimensions (a single value). `data_type` is a character string
-giving a GDAL data type name (e.g., `"Byte"`, `"Int16"`, `"Int32"`,
-`"Float32"`, `"Float64"`, see
+[`GDALMDArray`](https://firelab.github.io/gdalraster/reference/GDALMDArray-class.md),
+ready for `$write()`. `path` is the full path of the new array, e.g.,
+`"/temperature"`. Its parent group must exist. `dim_paths` is a
+character vector of the full paths of its dimensions, in order, e.g.,
+`c("/time", "/lat", "/lon")` (see `$createDimension()`), or `NULL` (or
+`character(0)`) for an array with no dimensions (a single value).
+`data_type` is a character string giving a GDAL data type name (e.g.,
+`"Byte"`, `"Int16"`, `"Int32"`, `"Float32"`, `"Float64"`, see
 [`DEFAULT_NODATA`](https://firelab.github.io/gdalraster/reference/DEFAULT_NODATA.md)
 for the full list), or `"String"` for an array of variable-length
 strings (not supported by all formats). `options` is a character vector
@@ -305,7 +305,13 @@ that its type and length may change (requires GDAL \>= 3.8, otherwise
 the result depends on the format driver). The replacement is not atomic:
 if the new value cannot be written, the previous attribute is not
 restored. Some formats restrict certain attributes, e.g., netCDF
-requires `_FillValue` to have the data type of its array.
+requires `_FillValue` to have the data type of its array. To set the
+nodata value, scale, offset or unit of an array, use the methods of
+class
+[`GDALMDArray`](https://firelab.github.io/gdalraster/reference/GDALMDArray-class.md)
+rather than the corresponding attributes (`_FillValue`, `scale_factor`,
+`add_offset`, `units`), so that the format driver stores them in its own
+way.
 
 `$deleteAttribute(path, name)`  
 Deletes the attribute `name` of the group or array at `path`. Requires
@@ -562,6 +568,7 @@ f_new <- tempfile(fileext = ".nc")
 ds <- mdim_create("netCDF", f_new)
 ds$createDimension("/", "x", "HORIZONTAL_X", "EAST", 3, NULL)
 x <- ds$createMDArray("/x", "/x", "Float64", NULL)
+x$write(c(0.5, 1.5, 2.5), NULL, NULL, NULL)
 ds$setAttribute("/", "title", "a new dataset", "")
 ds$setAttribute("/x", "units", "degrees_east", "")
 x$close()

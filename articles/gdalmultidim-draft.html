@@ -161,14 +161,14 @@ path</td>
 <code>$createDimension()</code>, <code>$createMDArray()</code>,
 <code>$setAttribute()</code>, <code>$deleteAttribute()</code>
 </td>
-<td>this update</td>
+<td>merged (<a href="https://github.com/firelab/gdalraster/pull/1045" class="external-link">#1045</a>)</td>
 </tr>
 <tr class="even">
 <td>7b</td>
 <td>writing: <code>$write()</code> and the <code>$set*()</code> methods
 of <code>GDALMDArray</code>
 </td>
-<td>planned</td>
+<td>this update</td>
 </tr>
 <tr class="odd">
 <td>8</td>
@@ -423,11 +423,11 @@ is defined by GDAL in <code>gdal_priv.h</code>. It is named
 <span id="cb3-28"><a href="#cb3-28" tabindex="-1"></a>               <span class="at">const</span> Rcpp<span class="op">::</span>Nullable<span class="op">&lt;</span>Rcpp<span class="op">::</span>NumericVector<span class="op">&gt;</span> <span class="op">&amp;</span>start<span class="op">,</span></span>
 <span id="cb3-29"><a href="#cb3-29" tabindex="-1"></a>               <span class="at">const</span> Rcpp<span class="op">::</span>Nullable<span class="op">&lt;</span>Rcpp<span class="op">::</span>NumericVector<span class="op">&gt;</span> <span class="op">&amp;</span>count<span class="op">,</span></span>
 <span id="cb3-30"><a href="#cb3-30" tabindex="-1"></a>               <span class="at">const</span> Rcpp<span class="op">::</span>Nullable<span class="op">&lt;</span>Rcpp<span class="op">::</span>NumericVector<span class="op">&gt;</span> <span class="op">&amp;</span>step<span class="op">);</span></span>
-<span id="cb3-31"><a href="#cb3-31" tabindex="-1"></a>    <span class="dt">void</span> setNoDataValue<span class="op">(</span><span class="dt">double</span> nodata<span class="op">);</span></span>
-<span id="cb3-32"><a href="#cb3-32" tabindex="-1"></a>    <span class="dt">void</span> setScale<span class="op">(</span><span class="dt">double</span> scale<span class="op">);</span></span>
-<span id="cb3-33"><a href="#cb3-33" tabindex="-1"></a>    <span class="dt">void</span> setOffset<span class="op">(</span><span class="dt">double</span> offset<span class="op">);</span></span>
-<span id="cb3-34"><a href="#cb3-34" tabindex="-1"></a>    <span class="dt">void</span> setUnit<span class="op">(</span><span class="at">const</span> <span class="bu">std::</span>string <span class="op">&amp;</span>unit<span class="op">);</span></span>
-<span id="cb3-35"><a href="#cb3-35" tabindex="-1"></a>    <span class="dt">void</span> setSpatialRef<span class="op">(</span><span class="at">const</span> <span class="bu">std::</span>string <span class="op">&amp;</span>srs<span class="op">);</span></span>
+<span id="cb3-31"><a href="#cb3-31" tabindex="-1"></a>    <span class="dt">bool</span> setNoDataValue<span class="op">(</span><span class="dt">double</span> nodata<span class="op">);</span></span>
+<span id="cb3-32"><a href="#cb3-32" tabindex="-1"></a>    <span class="dt">bool</span> setScale<span class="op">(</span><span class="dt">double</span> scale<span class="op">);</span></span>
+<span id="cb3-33"><a href="#cb3-33" tabindex="-1"></a>    <span class="dt">bool</span> setOffset<span class="op">(</span><span class="dt">double</span> offset<span class="op">);</span></span>
+<span id="cb3-34"><a href="#cb3-34" tabindex="-1"></a>    <span class="dt">bool</span> setUnit<span class="op">(</span><span class="at">const</span> <span class="bu">std::</span>string <span class="op">&amp;</span>unit<span class="op">);</span></span>
+<span id="cb3-35"><a href="#cb3-35" tabindex="-1"></a>    <span class="dt">bool</span> setSpatialRef<span class="op">(</span><span class="at">const</span> <span class="bu">std::</span>string <span class="op">&amp;</span>srs<span class="op">);</span></span>
 <span id="cb3-36"><a href="#cb3-36" tabindex="-1"></a></span>
 <span id="cb3-37"><a href="#cb3-37" tabindex="-1"></a>    <span class="co">// derived arrays, each returns a new GDALMDArray (PR 3, PR 4)</span></span>
 <span id="cb3-38"><a href="#cb3-38" tabindex="-1"></a>    GDALMDArrayR <span class="op">*</span>getView<span class="op">(</span><span class="at">const</span> <span class="bu">std::</span>string <span class="op">&amp;</span>view_expr<span class="op">)</span> <span class="at">const</span><span class="op">;</span></span>

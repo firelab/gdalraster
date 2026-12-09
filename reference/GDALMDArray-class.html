@@ -183,26 +183,33 @@ varying first (e.g., <code>time, lat, lon</code>).</p>
 <span id="cb1-24"><a href="#cb1-24" tabindex="-1"></a>arr<span class="sc">$</span><span class="fu">getCoordinateValues</span>(dim)</span>
 <span id="cb1-25"><a href="#cb1-25" tabindex="-1"></a></span>
 <span id="cb1-26"><a href="#cb1-26" tabindex="-1"></a>arr<span class="sc">$</span><span class="fu">read</span>(start, count, step)</span>
-<span id="cb1-27"><a href="#cb1-27" tabindex="-1"></a></span>
-<span id="cb1-28"><a href="#cb1-28" tabindex="-1"></a>arr<span class="sc">$</span><span class="fu">getView</span>(view_expr)</span>
-<span id="cb1-29"><a href="#cb1-29" tabindex="-1"></a>arr<span class="sc">$</span><span class="fu">transpose</span>(axes)</span>
-<span id="cb1-30"><a href="#cb1-30" tabindex="-1"></a>arr<span class="sc">$</span><span class="fu">getUnscaled</span>()</span>
-<span id="cb1-31"><a href="#cb1-31" tabindex="-1"></a>arr<span class="sc">$</span><span class="fu">getMask</span>(options)</span>
-<span id="cb1-32"><a href="#cb1-32" tabindex="-1"></a>arr<span class="sc">$</span><span class="fu">getResampled</span>(new_dim_sizes, resample_alg, target_srs, options)</span>
-<span id="cb1-33"><a href="#cb1-33" tabindex="-1"></a>arr<span class="sc">$</span><span class="fu">getGridded</span>(grid_options, x_array, y_array, options)</span>
+<span id="cb1-27"><a href="#cb1-27" tabindex="-1"></a>arr<span class="sc">$</span><span class="fu">write</span>(data, start, count, step)</span>
+<span id="cb1-28"><a href="#cb1-28" tabindex="-1"></a></span>
+<span id="cb1-29"><a href="#cb1-29" tabindex="-1"></a>arr<span class="sc">$</span><span class="fu">setNoDataValue</span>(nodata)</span>
+<span id="cb1-30"><a href="#cb1-30" tabindex="-1"></a>arr<span class="sc">$</span><span class="fu">setScale</span>(scale)</span>
+<span id="cb1-31"><a href="#cb1-31" tabindex="-1"></a>arr<span class="sc">$</span><span class="fu">setOffset</span>(offset)</span>
+<span id="cb1-32"><a href="#cb1-32" tabindex="-1"></a>arr<span class="sc">$</span><span class="fu">setUnit</span>(unit)</span>
+<span id="cb1-33"><a href="#cb1-33" tabindex="-1"></a>arr<span class="sc">$</span><span class="fu">setSpatialRef</span>(srs)</span>
 <span id="cb1-34"><a href="#cb1-34" tabindex="-1"></a></span>
-<span id="cb1-35"><a href="#cb1-35" tabindex="-1"></a>arr<span class="sc">$</span><span class="fu">adviseRead</span>(start, count, options)</span>
-<span id="cb1-36"><a href="#cb1-36" tabindex="-1"></a>arr<span class="sc">$</span><span class="fu">getProcessingChunkSize</span>(max_chunk_memory)</span>
-<span id="cb1-37"><a href="#cb1-37" tabindex="-1"></a>arr<span class="sc">$</span><span class="fu">getStatistics</span>(approx_ok, force)</span>
-<span id="cb1-38"><a href="#cb1-38" tabindex="-1"></a>arr<span class="sc">$</span><span class="fu">computeStatistics</span>(approx_ok, options)</span>
-<span id="cb1-39"><a href="#cb1-39" tabindex="-1"></a>arr<span class="sc">$</span><span class="fu">cache</span>(options)</span>
-<span id="cb1-40"><a href="#cb1-40" tabindex="-1"></a></span>
-<span id="cb1-41"><a href="#cb1-41" tabindex="-1"></a>arr<span class="sc">$</span><span class="fu">getRawBlockInfo</span>(block_coords)</span>
-<span id="cb1-42"><a href="#cb1-42" tabindex="-1"></a>arr<span class="sc">$</span><span class="fu">getRawBlockRefs</span>(block_coords)</span>
-<span id="cb1-43"><a href="#cb1-43" tabindex="-1"></a></span>
-<span id="cb1-44"><a href="#cb1-44" tabindex="-1"></a>arr<span class="sc">$</span><span class="fu">asClassicDataset</span>(idx_xdim, idx_ydim, options)</span>
-<span id="cb1-45"><a href="#cb1-45" tabindex="-1"></a></span>
-<span id="cb1-46"><a href="#cb1-46" tabindex="-1"></a>arr<span class="sc">$</span><span class="fu">close</span>()</span></code></pre><p></p></div>
+<span id="cb1-35"><a href="#cb1-35" tabindex="-1"></a>arr<span class="sc">$</span><span class="fu">getView</span>(view_expr)</span>
+<span id="cb1-36"><a href="#cb1-36" tabindex="-1"></a>arr<span class="sc">$</span><span class="fu">transpose</span>(axes)</span>
+<span id="cb1-37"><a href="#cb1-37" tabindex="-1"></a>arr<span class="sc">$</span><span class="fu">getUnscaled</span>()</span>
+<span id="cb1-38"><a href="#cb1-38" tabindex="-1"></a>arr<span class="sc">$</span><span class="fu">getMask</span>(options)</span>
+<span id="cb1-39"><a href="#cb1-39" tabindex="-1"></a>arr<span class="sc">$</span><span class="fu">getResampled</span>(new_dim_sizes, resample_alg, target_srs, options)</span>
+<span id="cb1-40"><a href="#cb1-40" tabindex="-1"></a>arr<span class="sc">$</span><span class="fu">getGridded</span>(grid_options, x_array, y_array, options)</span>
+<span id="cb1-41"><a href="#cb1-41" tabindex="-1"></a></span>
+<span id="cb1-42"><a href="#cb1-42" tabindex="-1"></a>arr<span class="sc">$</span><span class="fu">adviseRead</span>(start, count, options)</span>
+<span id="cb1-43"><a href="#cb1-43" tabindex="-1"></a>arr<span class="sc">$</span><span class="fu">getProcessingChunkSize</span>(max_chunk_memory)</span>
+<span id="cb1-44"><a href="#cb1-44" tabindex="-1"></a>arr<span class="sc">$</span><span class="fu">getStatistics</span>(approx_ok, force)</span>
+<span id="cb1-45"><a href="#cb1-45" tabindex="-1"></a>arr<span class="sc">$</span><span class="fu">computeStatistics</span>(approx_ok, options)</span>
+<span id="cb1-46"><a href="#cb1-46" tabindex="-1"></a>arr<span class="sc">$</span><span class="fu">cache</span>(options)</span>
+<span id="cb1-47"><a href="#cb1-47" tabindex="-1"></a></span>
+<span id="cb1-48"><a href="#cb1-48" tabindex="-1"></a>arr<span class="sc">$</span><span class="fu">getRawBlockInfo</span>(block_coords)</span>
+<span id="cb1-49"><a href="#cb1-49" tabindex="-1"></a>arr<span class="sc">$</span><span class="fu">getRawBlockRefs</span>(block_coords)</span>
+<span id="cb1-50"><a href="#cb1-50" tabindex="-1"></a></span>
+<span id="cb1-51"><a href="#cb1-51" tabindex="-1"></a>arr<span class="sc">$</span><span class="fu">asClassicDataset</span>(idx_xdim, idx_ydim, options)</span>
+<span id="cb1-52"><a href="#cb1-52" tabindex="-1"></a></span>
+<span id="cb1-53"><a href="#cb1-53" tabindex="-1"></a>arr<span class="sc">$</span><span class="fu">close</span>()</span></code></pre><p></p></div>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
@@ -309,6 +316,58 @@ numeric types as <code>double</code> (64-bit integer values are exact up to 2^53
 complex types as <code>complex</code>, and string arrays as <code>character</code>. The nodata
 value is returned as <code>NA</code>, as is <code>NaN</code> for floating point types. Arrays of
 compound data type are not supported.</p>
+</div>
+
+<div class="section">
+<h3 id="writing">Writing<a class="anchor" aria-label="anchor" href="#writing"></a></h3>
+
+
+<p>The methods below require an array of a dataset open for update, i.e.,
+opened with <code>read_only = FALSE</code> or created with <code><a href="mdim_create.html">mdim_create()</a></code>. They have
+no return value. An error is raised if the operation fails. An array is
+created with <code>GDALMultiDimRaster$createMDArray()</code>. Changes may not be
+written to the file until the dataset is closed, which happens when
+<code>$close()</code> has been called on the <code>GDALMultiDimRaster</code> object and on
+every array object obtained from it.</p>
+<p><code>$write(data, start, count, step)</code><br>
+Writes the whole array, or a hyperslab of it. <code>start</code>, <code>count</code> and <code>step</code>
+are as for <code>$read()</code>, with <code>start = NULL</code> and <code>count = NULL</code> to write
+the whole array. <code>data</code> is a vector with one value per element of the
+hyperslab, in the same layout as returned by <code>$read()</code>: the last
+dimension varies fastest (C order). Note that this is not the layout of an
+<span style="R">R</span> array, in which the first dimension varies fastest. For an <span style="R">R</span> array
+<code>a</code> with its dimensions in the same order as the dimensions of this array,
+use <code>aperm(a)</code> as <code>data</code> (and give <code>a</code> its dimensions in reverse order to
+avoid the copy). <code>data</code> may be a numeric, integer, logical, raw or complex
+vector for a numeric array (GDAL converts the values to the data type of
+the array), and must be a character vector for a string array. <code>NA</code> values
+are written as the nodata value of the array if it has one (set it with
+<code>$setNoDataValue()</code> before writing). Without a nodata value, <code>NA</code> is
+written as <code>NaN</code> to an array of floating point type, and is an error for
+an array of integer type. <code>NA</code> in character data is written as an empty
+string. Values are written as given, i.e., scale and offset are not
+applied.</p>
+<p>The five methods below set properties of the array. Each returns a
+logical value, <code>TRUE</code> on success or <code>FALSE</code> if the property could not be
+set (with an alert, unless the <code>$quiet</code> field is <code>TRUE</code>). As for the set
+methods of class <code><a href="GDALRaster-class.html">GDALRaster</a></code>, a failure is not an error,
+so test the return value where it matters.</p>
+<p><code>$setNoDataValue(nodata)</code><br>
+Sets the nodata value of the array to the numeric value <code>nodata</code>.
+<code>NA_real_</code> removes the nodata value (<code>NaN</code> is a valid nodata value for
+floating point types). Some formats require this to be done before any
+values are written (e.g., netCDF, where it is the fill value).</p>
+<p><code>$setScale(scale)</code><br><code>$setOffset(offset)</code><br>
+Set the scale and the offset of the array (finite numeric values), such
+that <code>unscaled_value = stored_value * scale + offset</code>.</p>
+<p><code>$setUnit(unit)</code><br>
+Sets the unit of the values, a character string (e.g., <code>"K"</code>). With some
+format drivers, a value that was set is only returned by the corresponding
+get method after the dataset is re-opened.</p>
+<p><code>$setSpatialRef(srs)</code><br>
+Sets the spatial reference system of the array. <code>srs</code> is a character
+string in any form accepted by <code><a href="srs_convert.html">srs_to_wkt()</a></code> (e.g., <code>"EPSG:4326"</code> or
+WKT), or <code>""</code> to remove it.</p>
 </div>
 
 <div class="section">

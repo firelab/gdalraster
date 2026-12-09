@@ -352,7 +352,7 @@ of driver-specific <code>NAME=VALUE</code> dimension creation options, or <code>
 e.g., <code>"UNLIMITED=YES"</code> for netCDF.</p>
 <p><code>$createMDArray(path, dim_paths, data_type, options)</code><br>
 Creates an array and returns it as an object of class
-<code><a href="GDALMDArray-class.html">GDALMDArray</a></code>. <code>path</code> is the
+<code><a href="GDALMDArray-class.html">GDALMDArray</a></code>, ready for <code>$write()</code>. <code>path</code> is the
 full path of the new array, e.g., <code>"/temperature"</code>. Its parent group must
 exist. <code>dim_paths</code> is a character vector of the full paths of its
 dimensions, in order, e.g., <code>c("/time", "/lat", "/lon")</code> (see
@@ -386,7 +386,11 @@ that its type and length may change (requires GDAL &gt;= 3.8, otherwise the
 result depends on the format driver). The replacement is not atomic: if
 the new value cannot be written, the previous attribute is not restored.
 Some formats restrict certain attributes, e.g., netCDF requires
-<code>_FillValue</code> to have the data type of its array.</p>
+<code>_FillValue</code> to have the data type of its array. To set the nodata value,
+scale, offset or unit of an array, use the methods of class
+<code><a href="GDALMDArray-class.html">GDALMDArray</a></code> rather than the corresponding attributes
+(<code>_FillValue</code>, <code>scale_factor</code>, <code>add_offset</code>, <code>units</code>), so that the format
+driver stores them in its own way.</p>
 <p><code>$deleteAttribute(path, name)</code><br>
 Deletes the attribute <code>name</code> of the group or array at <code>path</code>. Requires
 GDAL &gt;= 3.8.</p>
@@ -637,6 +641,7 @@ effects.</p>
 <span class="r-in"><span><span class="va">ds</span> <span class="op">&lt;-</span> <span class="fu"><a href="mdim_create.html">mdim_create</a></span><span class="op">(</span><span class="st">"netCDF"</span>, <span class="va">f_new</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">ds</span><span class="op">$</span><span class="fu">createDimension</span><span class="op">(</span><span class="st">"/"</span>, <span class="st">"x"</span>, <span class="st">"HORIZONTAL_X"</span>, <span class="st">"EAST"</span>, <span class="fl">3</span>, <span class="cn">NULL</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">x</span> <span class="op">&lt;-</span> <span class="va">ds</span><span class="op">$</span><span class="fu">createMDArray</span><span class="op">(</span><span class="st">"/x"</span>, <span class="st">"/x"</span>, <span class="st">"Float64"</span>, <span class="cn">NULL</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">x</span><span class="op">$</span><span class="fu">write</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.5</span>, <span class="fl">1.5</span>, <span class="fl">2.5</span><span class="op">)</span>, <span class="cn">NULL</span>, <span class="cn">NULL</span>, <span class="cn">NULL</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">ds</span><span class="op">$</span><span class="fu">setAttribute</span><span class="op">(</span><span class="st">"/"</span>, <span class="st">"title"</span>, <span class="st">"a new dataset"</span>, <span class="st">""</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">ds</span><span class="op">$</span><span class="fu">setAttribute</span><span class="op">(</span><span class="st">"/x"</span>, <span class="st">"units"</span>, <span class="st">"degrees_east"</span>, <span class="st">""</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">x</span><span class="op">$</span><span class="fu">close</span><span class="op">(</span><span class="op">)</span></span></span>

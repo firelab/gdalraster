@@ -6,9 +6,11 @@ in-memory MEM format), and returns it open for update as an object of
 class
 [`GDALMultiDimRaster`](https://firelab.github.io/gdalraster/reference/GDALMultiDimRaster-class.md).
 Dimensions, arrays, groups and attributes are then added with methods of
-that class. Wrapper of `GDALCreateMultiDimensional()` in the GDAL API.
-Requires GDAL \>= 3.2. **This function is experimental**. Its interface
-may change in future releases.
+that class, and values are written with `$write()` of class
+[`GDALMDArray`](https://firelab.github.io/gdalraster/reference/GDALMDArray-class.md).
+Wrapper of `GDALCreateMultiDimensional()` in the GDAL API. Requires GDAL
+\>= 3.2. **This function is experimental**. Its interface may change in
+future releases.
 
 ## Usage
 
@@ -73,13 +75,6 @@ it, see
 ``` r
 f <- tempfile(fileext = ".nc")
 ds <- mdim_create("netCDF", f)
-ds
-#> C++ object of class <GDALMultiDimRaster>
-#>   • Driver: Network Common Data Format (netCDF)
-#>   • Filename: "/tmp/RtmpAWOr2z/file219c6b654c1e.nc"
-#>   • Access: update
-#>   • Groups in root: 0
-#>   • Arrays in root: 0
 
 ds$createDimension("/", "time", "TEMPORAL", "", 2, NULL)
 ds$createDimension("/", "lat", "HORIZONTAL_Y", "NORTH", 2, NULL)
@@ -87,24 +82,37 @@ ds$createDimension("/", "lon", "HORIZONTAL_X", "EAST", 3, NULL)
 
 # coordinate arrays, named as their dimensions
 time <- ds$createMDArray("/time", "/time", "Int32", NULL)
-ds$setAttribute("/time", "units", "days since 2020-01-01", "")
+time$write(c(0, 1), NULL, NULL, NULL)
+time$setUnit("days since 2020-01-01")
+#> [1] TRUE
 lat <- ds$createMDArray("/lat", "/lat", "Float64", NULL)
-ds$setAttribute("/lat", "units", "degrees_north", "")
+lat$write(c(-42, -43), NULL, NULL, NULL)
+lat$setUnit("degrees_north")
+#> [1] TRUE
 lon <- ds$createMDArray("/lon", "/lon", "Float64", NULL)
-ds$setAttribute("/lon", "units", "degrees_east", "")
+lon$write(c(146, 147, 148), NULL, NULL, NULL)
+lon$setUnit("degrees_east")
+#> [1] TRUE
 
-# a data array of Int16, one block per time step, compressed
+# a data array, stored as Int16 with a scale and offset
 sst <- ds$createMDArray("/sst", c("/time", "/lat", "/lon"), "Int16",
                         c("BLOCKSIZE=1,2,3", "COMPRESS=DEFLATE"))
+sst$setNoDataValue(-32768)
+#> [1] TRUE
+sst$setScale(0.01)
+#> [1] TRUE
+sst$setOffset(273.15)
+#> [1] TRUE
+sst$setUnit("K")
+#> [1] TRUE
+sst$setSpatialRef("EPSG:4326")
+#> [1] TRUE
 ds$setAttribute("/sst", "long_name", "sea surface temperature", "")
-ds$setAttribute("/sst", "valid_range", c(-200L, 4000L), "Int16")
 ds$setAttribute("/", "title", "mdim_create() example", "")
-sst
-#> C++ object of class <GDALMDArray>
-#>   • Name: /sst
-#>   • Data type: Int16
-#>   • Dimensions: time=2, lat=2, lon=3
-#>   • Block size: 1 x 2 x 3
+
+# one time step at a time, values in C order (lon varies fastest)
+sst$write(c(1510, 1520, NA, 1410, 1420, 1430), c(0, 0, 0), c(1, 2, 3), NULL)
+sst$write(c(1515, 1525, NA, 1415, 1425, 1435), c(1, 0, 0), c(1, 2, 3), NULL)
 
 # close the arrays and the dataset to write the file
 time$close()
@@ -113,20 +121,10 @@ lon$close()
 sst$close()
 ds$close()
 
-ds <- new(GDALMultiDimRaster, f)
-ds$getMDArrayNames("/")
-#> [1] "time" "lat"  "lon"  "sst" 
-ds$getDimensions("/sst")
-#>   name full_name size         type direction indexing_variable
-#> 1 time     /time    2     TEMPORAL                       /time
-#> 2  lat      /lat    2 HORIZONTAL_Y     NORTH              /lat
-#> 3  lon      /lon    3 HORIZONTAL_X      EAST              /lon
-ds$getAttributes("/sst")
-#> $long_name
-#> [1] "sea surface temperature"
-#> 
-#> $valid_range
-#> [1] -200 4000
-#> 
-ds$close()
+# the first time step, as stored
+x <- mdim_read(f, "sst", start = c(0, 0, 0), count = c(1, 2, 3))
+matrix(x, nrow = 2, byrow = TRUE)
+#>      [,1] [,2] [,3]
+#> [1,] 1510 1520   NA
+#> [2,] 1410 1420 1430
 ```

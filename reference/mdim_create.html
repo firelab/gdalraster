@@ -3,14 +3,16 @@
 GDAL Multidimensional Raster Data Model (e.g., netCDF, Zarr, or the
 in-memory MEM format), and returns it open for update as an object of class
 GDALMultiDimRaster. Dimensions, arrays, groups and
-attributes are then added with methods of that class.
+attributes are then added with methods of that class, and values are
+written with $write() of class GDALMDArray.
 Wrapper of GDALCreateMultiDimensional() in the GDAL API. Requires
 GDAL &amp;gt;= 3.2. This function is experimental. Its interface may change
 in future releases."><meta property="og:description" content="mdim_create() creates a new, empty dataset in a format that supports the
 GDAL Multidimensional Raster Data Model (e.g., netCDF, Zarr, or the
 in-memory MEM format), and returns it open for update as an object of class
 GDALMultiDimRaster. Dimensions, arrays, groups and
-attributes are then added with methods of that class.
+attributes are then added with methods of that class, and values are
+written with $write() of class GDALMDArray.
 Wrapper of GDALCreateMultiDimensional() in the GDAL API. Requires
 GDAL &amp;gt;= 3.2. This function is experimental. Its interface may change
 in future releases."><meta property="og:image" content="https://firelab.github.io/gdalraster/logo.svg"></head><body>
@@ -76,7 +78,8 @@ in future releases."><meta property="og:image" content="https://firelab.github.i
 GDAL Multidimensional Raster Data Model (e.g., netCDF, Zarr, or the
 in-memory MEM format), and returns it open for update as an object of class
 <code><a href="GDALMultiDimRaster-class.html">GDALMultiDimRaster</a></code>. Dimensions, arrays, groups and
-attributes are then added with methods of that class.
+attributes are then added with methods of that class, and values are
+written with <code>$write()</code> of class <code><a href="GDALMDArray-class.html">GDALMDArray</a></code>.
 Wrapper of <code>GDALCreateMultiDimensional()</code> in the GDAL API. Requires
 GDAL &gt;= 3.2. <strong>This function is experimental</strong>. Its interface may change
 in future releases.</p>
@@ -139,13 +142,6 @@ format, or to subset it, see <code><a href="mdim_translate.html">mdim_translate(
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="va">f</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempfile</a></span><span class="op">(</span>fileext <span class="op">=</span> <span class="st">".nc"</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">ds</span> <span class="op">&lt;-</span> <span class="fu">mdim_create</span><span class="op">(</span><span class="st">"netCDF"</span>, <span class="va">f</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="va">ds</span></span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> C++ object of class <span style="color: #0000BB;">&lt;GDALMultiDimRaster&gt;</span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span>   • <span style="font-style: italic;">Driver</span>: Network Common Data Format (netCDF)</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span>   • <span style="font-style: italic;">Filename</span>: "/tmp/RtmpAWOr2z/file219c6b654c1e.nc"</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span>   • <span style="font-style: italic;">Access</span>: update</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span>   • <span style="font-style: italic;">Groups in root</span>: 0</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span>   • <span style="font-style: italic;">Arrays in root</span>: 0</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="va">ds</span><span class="op">$</span><span class="fu">createDimension</span><span class="op">(</span><span class="st">"/"</span>, <span class="st">"time"</span>, <span class="st">"TEMPORAL"</span>, <span class="st">""</span>, <span class="fl">2</span>, <span class="cn">NULL</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">ds</span><span class="op">$</span><span class="fu">createDimension</span><span class="op">(</span><span class="st">"/"</span>, <span class="st">"lat"</span>, <span class="st">"HORIZONTAL_Y"</span>, <span class="st">"NORTH"</span>, <span class="fl">2</span>, <span class="cn">NULL</span><span class="op">)</span></span></span>
@@ -153,24 +149,37 @@ format, or to subset it, see <code><a href="mdim_translate.html">mdim_translate(
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># coordinate arrays, named as their dimensions</span></span></span>
 <span class="r-in"><span><span class="va">time</span> <span class="op">&lt;-</span> <span class="va">ds</span><span class="op">$</span><span class="fu">createMDArray</span><span class="op">(</span><span class="st">"/time"</span>, <span class="st">"/time"</span>, <span class="st">"Int32"</span>, <span class="cn">NULL</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="va">ds</span><span class="op">$</span><span class="fu">setAttribute</span><span class="op">(</span><span class="st">"/time"</span>, <span class="st">"units"</span>, <span class="st">"days since 2020-01-01"</span>, <span class="st">""</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">time</span><span class="op">$</span><span class="fu">write</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">1</span><span class="op">)</span>, <span class="cn">NULL</span>, <span class="cn">NULL</span>, <span class="cn">NULL</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">time</span><span class="op">$</span><span class="fu">setUnit</span><span class="op">(</span><span class="st">"days since 2020-01-01"</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] TRUE</span>
 <span class="r-in"><span><span class="va">lat</span> <span class="op">&lt;-</span> <span class="va">ds</span><span class="op">$</span><span class="fu">createMDArray</span><span class="op">(</span><span class="st">"/lat"</span>, <span class="st">"/lat"</span>, <span class="st">"Float64"</span>, <span class="cn">NULL</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="va">ds</span><span class="op">$</span><span class="fu">setAttribute</span><span class="op">(</span><span class="st">"/lat"</span>, <span class="st">"units"</span>, <span class="st">"degrees_north"</span>, <span class="st">""</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">lat</span><span class="op">$</span><span class="fu">write</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">42</span>, <span class="op">-</span><span class="fl">43</span><span class="op">)</span>, <span class="cn">NULL</span>, <span class="cn">NULL</span>, <span class="cn">NULL</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">lat</span><span class="op">$</span><span class="fu">setUnit</span><span class="op">(</span><span class="st">"degrees_north"</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] TRUE</span>
 <span class="r-in"><span><span class="va">lon</span> <span class="op">&lt;-</span> <span class="va">ds</span><span class="op">$</span><span class="fu">createMDArray</span><span class="op">(</span><span class="st">"/lon"</span>, <span class="st">"/lon"</span>, <span class="st">"Float64"</span>, <span class="cn">NULL</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="va">ds</span><span class="op">$</span><span class="fu">setAttribute</span><span class="op">(</span><span class="st">"/lon"</span>, <span class="st">"units"</span>, <span class="st">"degrees_east"</span>, <span class="st">""</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">lon</span><span class="op">$</span><span class="fu">write</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">146</span>, <span class="fl">147</span>, <span class="fl">148</span><span class="op">)</span>, <span class="cn">NULL</span>, <span class="cn">NULL</span>, <span class="cn">NULL</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">lon</span><span class="op">$</span><span class="fu">setUnit</span><span class="op">(</span><span class="st">"degrees_east"</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] TRUE</span>
 <span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="co"># a data array of Int16, one block per time step, compressed</span></span></span>
+<span class="r-in"><span><span class="co"># a data array, stored as Int16 with a scale and offset</span></span></span>
 <span class="r-in"><span><span class="va">sst</span> <span class="op">&lt;-</span> <span class="va">ds</span><span class="op">$</span><span class="fu">createMDArray</span><span class="op">(</span><span class="st">"/sst"</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"/time"</span>, <span class="st">"/lat"</span>, <span class="st">"/lon"</span><span class="op">)</span>, <span class="st">"Int16"</span>,</span></span>
 <span class="r-in"><span>                        <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"BLOCKSIZE=1,2,3"</span>, <span class="st">"COMPRESS=DEFLATE"</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">sst</span><span class="op">$</span><span class="fu">setNoDataValue</span><span class="op">(</span><span class="op">-</span><span class="fl">32768</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] TRUE</span>
+<span class="r-in"><span><span class="va">sst</span><span class="op">$</span><span class="fu">setScale</span><span class="op">(</span><span class="fl">0.01</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] TRUE</span>
+<span class="r-in"><span><span class="va">sst</span><span class="op">$</span><span class="fu">setOffset</span><span class="op">(</span><span class="fl">273.15</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] TRUE</span>
+<span class="r-in"><span><span class="va">sst</span><span class="op">$</span><span class="fu">setUnit</span><span class="op">(</span><span class="st">"K"</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] TRUE</span>
+<span class="r-in"><span><span class="va">sst</span><span class="op">$</span><span class="fu">setSpatialRef</span><span class="op">(</span><span class="st">"EPSG:4326"</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] TRUE</span>
 <span class="r-in"><span><span class="va">ds</span><span class="op">$</span><span class="fu">setAttribute</span><span class="op">(</span><span class="st">"/sst"</span>, <span class="st">"long_name"</span>, <span class="st">"sea surface temperature"</span>, <span class="st">""</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="va">ds</span><span class="op">$</span><span class="fu">setAttribute</span><span class="op">(</span><span class="st">"/sst"</span>, <span class="st">"valid_range"</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">200L</span>, <span class="fl">4000L</span><span class="op">)</span>, <span class="st">"Int16"</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">ds</span><span class="op">$</span><span class="fu">setAttribute</span><span class="op">(</span><span class="st">"/"</span>, <span class="st">"title"</span>, <span class="st">"mdim_create() example"</span>, <span class="st">""</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="va">sst</span></span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> C++ object of class <span style="color: #0000BB;">&lt;GDALMDArray&gt;</span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span>   • <span style="font-style: italic;">Name</span>: /sst</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span>   • <span style="font-style: italic;">Data type</span>: Int16</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span>   • <span style="font-style: italic;">Dimensions</span>: time=2, lat=2, lon=3</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span>   • <span style="font-style: italic;">Block size</span>: 1 x 2 x 3</span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># one time step at a time, values in C order (lon varies fastest)</span></span></span>
+<span class="r-in"><span><span class="va">sst</span><span class="op">$</span><span class="fu">write</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1510</span>, <span class="fl">1520</span>, <span class="cn">NA</span>, <span class="fl">1410</span>, <span class="fl">1420</span>, <span class="fl">1430</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">0</span>, <span class="fl">0</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">2</span>, <span class="fl">3</span><span class="op">)</span>, <span class="cn">NULL</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">sst</span><span class="op">$</span><span class="fu">write</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1515</span>, <span class="fl">1525</span>, <span class="cn">NA</span>, <span class="fl">1415</span>, <span class="fl">1425</span>, <span class="fl">1435</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">0</span>, <span class="fl">0</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">2</span>, <span class="fl">3</span><span class="op">)</span>, <span class="cn">NULL</span><span class="op">)</span></span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># close the arrays and the dataset to write the file</span></span></span>
 <span class="r-in"><span><span class="va">time</span><span class="op">$</span><span class="fu">close</span><span class="op">(</span><span class="op">)</span></span></span>
@@ -179,22 +188,12 @@ format, or to subset it, see <code><a href="mdim_translate.html">mdim_translate(
 <span class="r-in"><span><span class="va">sst</span><span class="op">$</span><span class="fu">close</span><span class="op">(</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">ds</span><span class="op">$</span><span class="fu">close</span><span class="op">(</span><span class="op">)</span></span></span>
 <span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="va">ds</span> <span class="op">&lt;-</span> <span class="fu">new</span><span class="op">(</span><span class="va">GDALMultiDimRaster</span>, <span class="va">f</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="va">ds</span><span class="op">$</span><span class="fu">getMDArrayNames</span><span class="op">(</span><span class="st">"/"</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "time" "lat"  "lon"  "sst" </span>
-<span class="r-in"><span><span class="va">ds</span><span class="op">$</span><span class="fu">getDimensions</span><span class="op">(</span><span class="st">"/sst"</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   name full_name size         type direction indexing_variable</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1 time     /time    2     TEMPORAL                       /time</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2  lat      /lat    2 HORIZONTAL_Y     NORTH              /lat</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3  lon      /lon    3 HORIZONTAL_X      EAST              /lon</span>
-<span class="r-in"><span><span class="va">ds</span><span class="op">$</span><span class="fu">getAttributes</span><span class="op">(</span><span class="st">"/sst"</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $long_name</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "sea surface temperature"</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $valid_range</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] -200 4000</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-in"><span><span class="va">ds</span><span class="op">$</span><span class="fu">close</span><span class="op">(</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="co"># the first time step, as stored</span></span></span>
+<span class="r-in"><span><span class="va">x</span> <span class="op">&lt;-</span> <span class="fu"><a href="mdim_read.html">mdim_read</a></span><span class="op">(</span><span class="va">f</span>, <span class="st">"sst"</span>, start <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">0</span>, <span class="fl">0</span><span class="op">)</span>, count <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">2</span>, <span class="fl">3</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="va">x</span>, nrow <span class="op">=</span> <span class="fl">2</span>, byrow <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>      [,1] [,2] [,3]</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1,] 1510 1520   NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [2,] 1410 1420 1430</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
