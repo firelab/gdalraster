@@ -19,7 +19,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">gdalraster</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.7.0.9060</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.7.0.9070</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -168,9 +168,15 @@ path</td>
 <td>writing: <code>$write()</code> and the <code>$set*()</code> methods
 of <code>GDALMDArray</code>
 </td>
-<td>this update</td>
+<td>merged (<a href="https://github.com/firelab/gdalraster/pull/1048" class="external-link">#1048</a>)</td>
 </tr>
 <tr class="odd">
+<td>7c</td>
+<td>growing an array: <code>$resize()</code>
+</td>
+<td>this update</td>
+</tr>
+<tr class="even">
 <td>8</td>
 <td>
 <code>GDALAlg</code> integration and a package vignette</td>
@@ -423,47 +429,48 @@ is defined by GDAL in <code>gdal_priv.h</code>. It is named
 <span id="cb3-28"><a href="#cb3-28" tabindex="-1"></a>               <span class="at">const</span> Rcpp<span class="op">::</span>Nullable<span class="op">&lt;</span>Rcpp<span class="op">::</span>NumericVector<span class="op">&gt;</span> <span class="op">&amp;</span>start<span class="op">,</span></span>
 <span id="cb3-29"><a href="#cb3-29" tabindex="-1"></a>               <span class="at">const</span> Rcpp<span class="op">::</span>Nullable<span class="op">&lt;</span>Rcpp<span class="op">::</span>NumericVector<span class="op">&gt;</span> <span class="op">&amp;</span>count<span class="op">,</span></span>
 <span id="cb3-30"><a href="#cb3-30" tabindex="-1"></a>               <span class="at">const</span> Rcpp<span class="op">::</span>Nullable<span class="op">&lt;</span>Rcpp<span class="op">::</span>NumericVector<span class="op">&gt;</span> <span class="op">&amp;</span>step<span class="op">);</span></span>
-<span id="cb3-31"><a href="#cb3-31" tabindex="-1"></a>    <span class="dt">bool</span> setNoDataValue<span class="op">(</span><span class="dt">double</span> nodata<span class="op">);</span></span>
-<span id="cb3-32"><a href="#cb3-32" tabindex="-1"></a>    <span class="dt">bool</span> setScale<span class="op">(</span><span class="dt">double</span> scale<span class="op">);</span></span>
-<span id="cb3-33"><a href="#cb3-33" tabindex="-1"></a>    <span class="dt">bool</span> setOffset<span class="op">(</span><span class="dt">double</span> offset<span class="op">);</span></span>
-<span id="cb3-34"><a href="#cb3-34" tabindex="-1"></a>    <span class="dt">bool</span> setUnit<span class="op">(</span><span class="at">const</span> <span class="bu">std::</span>string <span class="op">&amp;</span>unit<span class="op">);</span></span>
-<span id="cb3-35"><a href="#cb3-35" tabindex="-1"></a>    <span class="dt">bool</span> setSpatialRef<span class="op">(</span><span class="at">const</span> <span class="bu">std::</span>string <span class="op">&amp;</span>srs<span class="op">);</span></span>
-<span id="cb3-36"><a href="#cb3-36" tabindex="-1"></a></span>
-<span id="cb3-37"><a href="#cb3-37" tabindex="-1"></a>    <span class="co">// derived arrays, each returns a new GDALMDArray (PR 3, PR 4)</span></span>
-<span id="cb3-38"><a href="#cb3-38" tabindex="-1"></a>    GDALMDArrayR <span class="op">*</span>getView<span class="op">(</span><span class="at">const</span> <span class="bu">std::</span>string <span class="op">&amp;</span>view_expr<span class="op">)</span> <span class="at">const</span><span class="op">;</span></span>
-<span id="cb3-39"><a href="#cb3-39" tabindex="-1"></a>    GDALMDArrayR <span class="op">*</span>transpose<span class="op">(</span><span class="at">const</span> Rcpp<span class="op">::</span>IntegerVector <span class="op">&amp;</span>axes<span class="op">)</span> <span class="at">const</span><span class="op">;</span></span>
-<span id="cb3-40"><a href="#cb3-40" tabindex="-1"></a>    GDALMDArrayR <span class="op">*</span>getUnscaled<span class="op">()</span> <span class="at">const</span><span class="op">;</span></span>
-<span id="cb3-41"><a href="#cb3-41" tabindex="-1"></a>    GDALMDArrayR <span class="op">*</span>getMask<span class="op">(</span><span class="at">const</span> Rcpp<span class="op">::</span>Nullable<span class="op">&lt;</span>Rcpp<span class="op">::</span>CharacterVector<span class="op">&gt;</span> <span class="op">&amp;</span>options<span class="op">)</span> <span class="at">const</span><span class="op">;</span></span>
-<span id="cb3-42"><a href="#cb3-42" tabindex="-1"></a>    <span class="co">// GDAL &gt;= 3.4</span></span>
-<span id="cb3-43"><a href="#cb3-43" tabindex="-1"></a>    GDALMDArrayR <span class="op">*</span>getResampled<span class="op">(</span><span class="at">const</span> Rcpp<span class="op">::</span>Nullable<span class="op">&lt;</span>Rcpp<span class="op">::</span>NumericVector<span class="op">&gt;</span> <span class="op">&amp;</span>new_dim_sizes<span class="op">,</span></span>
-<span id="cb3-44"><a href="#cb3-44" tabindex="-1"></a>                               <span class="at">const</span> <span class="bu">std::</span>string <span class="op">&amp;</span>resample_alg<span class="op">,</span></span>
-<span id="cb3-45"><a href="#cb3-45" tabindex="-1"></a>                               <span class="at">const</span> <span class="bu">std::</span>string <span class="op">&amp;</span>target_srs<span class="op">,</span></span>
-<span id="cb3-46"><a href="#cb3-46" tabindex="-1"></a>                               <span class="at">const</span> Rcpp<span class="op">::</span>Nullable<span class="op">&lt;</span>Rcpp<span class="op">::</span>CharacterVector<span class="op">&gt;</span> <span class="op">&amp;</span>options<span class="op">)</span> <span class="at">const</span><span class="op">;</span></span>
-<span id="cb3-47"><a href="#cb3-47" tabindex="-1"></a>    <span class="co">// GDAL &gt;= 3.7, x_array and y_array are GDALMDArray objects or NULL</span></span>
-<span id="cb3-48"><a href="#cb3-48" tabindex="-1"></a>    GDALMDArrayR <span class="op">*</span>getGridded<span class="op">(</span><span class="at">const</span> <span class="bu">std::</span>string <span class="op">&amp;</span>grid_options<span class="op">,</span></span>
-<span id="cb3-49"><a href="#cb3-49" tabindex="-1"></a>                             SEXP x_array<span class="op">,</span> SEXP y_array<span class="op">,</span></span>
-<span id="cb3-50"><a href="#cb3-50" tabindex="-1"></a>                             <span class="at">const</span> Rcpp<span class="op">::</span>Nullable<span class="op">&lt;</span>Rcpp<span class="op">::</span>CharacterVector<span class="op">&gt;</span> <span class="op">&amp;</span>options<span class="op">)</span> <span class="at">const</span><span class="op">;</span></span>
-<span id="cb3-51"><a href="#cb3-51" tabindex="-1"></a></span>
-<span id="cb3-52"><a href="#cb3-52" tabindex="-1"></a>    <span class="co">// bridge to the raster data model (PR 3)</span></span>
-<span id="cb3-53"><a href="#cb3-53" tabindex="-1"></a>    GDALRaster <span class="op">*</span>asClassicDataset<span class="op">(</span><span class="dt">int</span> idx_xdim<span class="op">,</span> <span class="dt">int</span> idx_ydim<span class="op">,</span></span>
-<span id="cb3-54"><a href="#cb3-54" tabindex="-1"></a>                                 <span class="at">const</span> Rcpp<span class="op">::</span>Nullable<span class="op">&lt;</span>Rcpp<span class="op">::</span>CharacterVector<span class="op">&gt;</span> <span class="op">&amp;</span>options<span class="op">)</span> <span class="at">const</span><span class="op">;</span></span>
-<span id="cb3-55"><a href="#cb3-55" tabindex="-1"></a></span>
-<span id="cb3-56"><a href="#cb3-56" tabindex="-1"></a>    <span class="co">// chunk-aware I/O and statistics (PR 5)</span></span>
-<span id="cb3-57"><a href="#cb3-57" tabindex="-1"></a>    <span class="dt">bool</span> adviseRead<span class="op">(</span><span class="at">const</span> Rcpp<span class="op">::</span>Nullable<span class="op">&lt;</span>Rcpp<span class="op">::</span>NumericVector<span class="op">&gt;</span> <span class="op">&amp;</span>start<span class="op">,</span></span>
-<span id="cb3-58"><a href="#cb3-58" tabindex="-1"></a>                    <span class="at">const</span> Rcpp<span class="op">::</span>Nullable<span class="op">&lt;</span>Rcpp<span class="op">::</span>NumericVector<span class="op">&gt;</span> <span class="op">&amp;</span>count<span class="op">,</span></span>
-<span id="cb3-59"><a href="#cb3-59" tabindex="-1"></a>                    <span class="at">const</span> Rcpp<span class="op">::</span>Nullable<span class="op">&lt;</span>Rcpp<span class="op">::</span>CharacterVector<span class="op">&gt;</span> <span class="op">&amp;</span>options<span class="op">)</span> <span class="at">const</span><span class="op">;</span></span>
-<span id="cb3-60"><a href="#cb3-60" tabindex="-1"></a>    Rcpp<span class="op">::</span>NumericVector getProcessingChunkSize<span class="op">(</span><span class="dt">double</span> max_chunk_memory<span class="op">)</span> <span class="at">const</span><span class="op">;</span></span>
-<span id="cb3-61"><a href="#cb3-61" tabindex="-1"></a>    Rcpp<span class="op">::</span>NumericVector getStatistics<span class="op">(</span><span class="dt">bool</span> approx_ok<span class="op">,</span> <span class="dt">bool</span> force<span class="op">)</span> <span class="at">const</span><span class="op">;</span></span>
-<span id="cb3-62"><a href="#cb3-62" tabindex="-1"></a>    Rcpp<span class="op">::</span>NumericVector computeStatistics<span class="op">(</span><span class="dt">bool</span> approx_ok<span class="op">,</span></span>
-<span id="cb3-63"><a href="#cb3-63" tabindex="-1"></a>                                          <span class="at">const</span> Rcpp<span class="op">::</span>Nullable<span class="op">&lt;</span>Rcpp<span class="op">::</span>CharacterVector<span class="op">&gt;</span> <span class="op">&amp;</span>options<span class="op">)</span> <span class="at">const</span><span class="op">;</span></span>
-<span id="cb3-64"><a href="#cb3-64" tabindex="-1"></a>    <span class="dt">bool</span> cache<span class="op">(</span><span class="at">const</span> Rcpp<span class="op">::</span>Nullable<span class="op">&lt;</span>Rcpp<span class="op">::</span>CharacterVector<span class="op">&gt;</span> <span class="op">&amp;</span>options<span class="op">)</span> <span class="at">const</span><span class="op">;</span></span>
-<span id="cb3-65"><a href="#cb3-65" tabindex="-1"></a></span>
-<span id="cb3-66"><a href="#cb3-66" tabindex="-1"></a>    <span class="co">// raw block references (PR 6, GDAL &gt;= 3.12)</span></span>
-<span id="cb3-67"><a href="#cb3-67" tabindex="-1"></a>    Rcpp<span class="op">::</span>List getRawBlockInfo<span class="op">(</span><span class="at">const</span> Rcpp<span class="op">::</span>NumericVector <span class="op">&amp;</span>block_coords<span class="op">)</span> <span class="at">const</span><span class="op">;</span></span>
-<span id="cb3-68"><a href="#cb3-68" tabindex="-1"></a>    Rcpp<span class="op">::</span>DataFrame getRawBlockRefs<span class="op">(</span><span class="at">const</span> Rcpp<span class="op">::</span>NumericMatrix <span class="op">&amp;</span>block_coords<span class="op">)</span> <span class="at">const</span><span class="op">;</span></span>
-<span id="cb3-69"><a href="#cb3-69" tabindex="-1"></a></span>
-<span id="cb3-70"><a href="#cb3-70" tabindex="-1"></a>    <span class="dt">void</span> close<span class="op">();</span></span>
-<span id="cb3-71"><a href="#cb3-71" tabindex="-1"></a><span class="op">};</span></span></code></pre></div>
+<span id="cb3-31"><a href="#cb3-31" tabindex="-1"></a>    <span class="dt">void</span> resize<span class="op">(</span><span class="at">const</span> Rcpp<span class="op">::</span>NumericVector <span class="op">&amp;</span>new_sizes<span class="op">);</span></span>
+<span id="cb3-32"><a href="#cb3-32" tabindex="-1"></a>    <span class="dt">bool</span> setNoDataValue<span class="op">(</span><span class="dt">double</span> nodata<span class="op">);</span></span>
+<span id="cb3-33"><a href="#cb3-33" tabindex="-1"></a>    <span class="dt">bool</span> setScale<span class="op">(</span><span class="dt">double</span> scale<span class="op">);</span></span>
+<span id="cb3-34"><a href="#cb3-34" tabindex="-1"></a>    <span class="dt">bool</span> setOffset<span class="op">(</span><span class="dt">double</span> offset<span class="op">);</span></span>
+<span id="cb3-35"><a href="#cb3-35" tabindex="-1"></a>    <span class="dt">bool</span> setUnit<span class="op">(</span><span class="at">const</span> <span class="bu">std::</span>string <span class="op">&amp;</span>unit<span class="op">);</span></span>
+<span id="cb3-36"><a href="#cb3-36" tabindex="-1"></a>    <span class="dt">bool</span> setSpatialRef<span class="op">(</span><span class="at">const</span> <span class="bu">std::</span>string <span class="op">&amp;</span>srs<span class="op">);</span></span>
+<span id="cb3-37"><a href="#cb3-37" tabindex="-1"></a></span>
+<span id="cb3-38"><a href="#cb3-38" tabindex="-1"></a>    <span class="co">// derived arrays, each returns a new GDALMDArray (PR 3, PR 4)</span></span>
+<span id="cb3-39"><a href="#cb3-39" tabindex="-1"></a>    GDALMDArrayR <span class="op">*</span>getView<span class="op">(</span><span class="at">const</span> <span class="bu">std::</span>string <span class="op">&amp;</span>view_expr<span class="op">)</span> <span class="at">const</span><span class="op">;</span></span>
+<span id="cb3-40"><a href="#cb3-40" tabindex="-1"></a>    GDALMDArrayR <span class="op">*</span>transpose<span class="op">(</span><span class="at">const</span> Rcpp<span class="op">::</span>IntegerVector <span class="op">&amp;</span>axes<span class="op">)</span> <span class="at">const</span><span class="op">;</span></span>
+<span id="cb3-41"><a href="#cb3-41" tabindex="-1"></a>    GDALMDArrayR <span class="op">*</span>getUnscaled<span class="op">()</span> <span class="at">const</span><span class="op">;</span></span>
+<span id="cb3-42"><a href="#cb3-42" tabindex="-1"></a>    GDALMDArrayR <span class="op">*</span>getMask<span class="op">(</span><span class="at">const</span> Rcpp<span class="op">::</span>Nullable<span class="op">&lt;</span>Rcpp<span class="op">::</span>CharacterVector<span class="op">&gt;</span> <span class="op">&amp;</span>options<span class="op">)</span> <span class="at">const</span><span class="op">;</span></span>
+<span id="cb3-43"><a href="#cb3-43" tabindex="-1"></a>    <span class="co">// GDAL &gt;= 3.4</span></span>
+<span id="cb3-44"><a href="#cb3-44" tabindex="-1"></a>    GDALMDArrayR <span class="op">*</span>getResampled<span class="op">(</span><span class="at">const</span> Rcpp<span class="op">::</span>Nullable<span class="op">&lt;</span>Rcpp<span class="op">::</span>NumericVector<span class="op">&gt;</span> <span class="op">&amp;</span>new_dim_sizes<span class="op">,</span></span>
+<span id="cb3-45"><a href="#cb3-45" tabindex="-1"></a>                               <span class="at">const</span> <span class="bu">std::</span>string <span class="op">&amp;</span>resample_alg<span class="op">,</span></span>
+<span id="cb3-46"><a href="#cb3-46" tabindex="-1"></a>                               <span class="at">const</span> <span class="bu">std::</span>string <span class="op">&amp;</span>target_srs<span class="op">,</span></span>
+<span id="cb3-47"><a href="#cb3-47" tabindex="-1"></a>                               <span class="at">const</span> Rcpp<span class="op">::</span>Nullable<span class="op">&lt;</span>Rcpp<span class="op">::</span>CharacterVector<span class="op">&gt;</span> <span class="op">&amp;</span>options<span class="op">)</span> <span class="at">const</span><span class="op">;</span></span>
+<span id="cb3-48"><a href="#cb3-48" tabindex="-1"></a>    <span class="co">// GDAL &gt;= 3.7, x_array and y_array are GDALMDArray objects or NULL</span></span>
+<span id="cb3-49"><a href="#cb3-49" tabindex="-1"></a>    GDALMDArrayR <span class="op">*</span>getGridded<span class="op">(</span><span class="at">const</span> <span class="bu">std::</span>string <span class="op">&amp;</span>grid_options<span class="op">,</span></span>
+<span id="cb3-50"><a href="#cb3-50" tabindex="-1"></a>                             SEXP x_array<span class="op">,</span> SEXP y_array<span class="op">,</span></span>
+<span id="cb3-51"><a href="#cb3-51" tabindex="-1"></a>                             <span class="at">const</span> Rcpp<span class="op">::</span>Nullable<span class="op">&lt;</span>Rcpp<span class="op">::</span>CharacterVector<span class="op">&gt;</span> <span class="op">&amp;</span>options<span class="op">)</span> <span class="at">const</span><span class="op">;</span></span>
+<span id="cb3-52"><a href="#cb3-52" tabindex="-1"></a></span>
+<span id="cb3-53"><a href="#cb3-53" tabindex="-1"></a>    <span class="co">// bridge to the raster data model (PR 3)</span></span>
+<span id="cb3-54"><a href="#cb3-54" tabindex="-1"></a>    GDALRaster <span class="op">*</span>asClassicDataset<span class="op">(</span><span class="dt">int</span> idx_xdim<span class="op">,</span> <span class="dt">int</span> idx_ydim<span class="op">,</span></span>
+<span id="cb3-55"><a href="#cb3-55" tabindex="-1"></a>                                 <span class="at">const</span> Rcpp<span class="op">::</span>Nullable<span class="op">&lt;</span>Rcpp<span class="op">::</span>CharacterVector<span class="op">&gt;</span> <span class="op">&amp;</span>options<span class="op">)</span> <span class="at">const</span><span class="op">;</span></span>
+<span id="cb3-56"><a href="#cb3-56" tabindex="-1"></a></span>
+<span id="cb3-57"><a href="#cb3-57" tabindex="-1"></a>    <span class="co">// chunk-aware I/O and statistics (PR 5)</span></span>
+<span id="cb3-58"><a href="#cb3-58" tabindex="-1"></a>    <span class="dt">bool</span> adviseRead<span class="op">(</span><span class="at">const</span> Rcpp<span class="op">::</span>Nullable<span class="op">&lt;</span>Rcpp<span class="op">::</span>NumericVector<span class="op">&gt;</span> <span class="op">&amp;</span>start<span class="op">,</span></span>
+<span id="cb3-59"><a href="#cb3-59" tabindex="-1"></a>                    <span class="at">const</span> Rcpp<span class="op">::</span>Nullable<span class="op">&lt;</span>Rcpp<span class="op">::</span>NumericVector<span class="op">&gt;</span> <span class="op">&amp;</span>count<span class="op">,</span></span>
+<span id="cb3-60"><a href="#cb3-60" tabindex="-1"></a>                    <span class="at">const</span> Rcpp<span class="op">::</span>Nullable<span class="op">&lt;</span>Rcpp<span class="op">::</span>CharacterVector<span class="op">&gt;</span> <span class="op">&amp;</span>options<span class="op">)</span> <span class="at">const</span><span class="op">;</span></span>
+<span id="cb3-61"><a href="#cb3-61" tabindex="-1"></a>    Rcpp<span class="op">::</span>NumericVector getProcessingChunkSize<span class="op">(</span><span class="dt">double</span> max_chunk_memory<span class="op">)</span> <span class="at">const</span><span class="op">;</span></span>
+<span id="cb3-62"><a href="#cb3-62" tabindex="-1"></a>    Rcpp<span class="op">::</span>NumericVector getStatistics<span class="op">(</span><span class="dt">bool</span> approx_ok<span class="op">,</span> <span class="dt">bool</span> force<span class="op">)</span> <span class="at">const</span><span class="op">;</span></span>
+<span id="cb3-63"><a href="#cb3-63" tabindex="-1"></a>    Rcpp<span class="op">::</span>NumericVector computeStatistics<span class="op">(</span><span class="dt">bool</span> approx_ok<span class="op">,</span></span>
+<span id="cb3-64"><a href="#cb3-64" tabindex="-1"></a>                                          <span class="at">const</span> Rcpp<span class="op">::</span>Nullable<span class="op">&lt;</span>Rcpp<span class="op">::</span>CharacterVector<span class="op">&gt;</span> <span class="op">&amp;</span>options<span class="op">)</span> <span class="at">const</span><span class="op">;</span></span>
+<span id="cb3-65"><a href="#cb3-65" tabindex="-1"></a>    <span class="dt">bool</span> cache<span class="op">(</span><span class="at">const</span> Rcpp<span class="op">::</span>Nullable<span class="op">&lt;</span>Rcpp<span class="op">::</span>CharacterVector<span class="op">&gt;</span> <span class="op">&amp;</span>options<span class="op">)</span> <span class="at">const</span><span class="op">;</span></span>
+<span id="cb3-66"><a href="#cb3-66" tabindex="-1"></a></span>
+<span id="cb3-67"><a href="#cb3-67" tabindex="-1"></a>    <span class="co">// raw block references (PR 6, GDAL &gt;= 3.12)</span></span>
+<span id="cb3-68"><a href="#cb3-68" tabindex="-1"></a>    Rcpp<span class="op">::</span>List getRawBlockInfo<span class="op">(</span><span class="at">const</span> Rcpp<span class="op">::</span>NumericVector <span class="op">&amp;</span>block_coords<span class="op">)</span> <span class="at">const</span><span class="op">;</span></span>
+<span id="cb3-69"><a href="#cb3-69" tabindex="-1"></a>    Rcpp<span class="op">::</span>DataFrame getRawBlockRefs<span class="op">(</span><span class="at">const</span> Rcpp<span class="op">::</span>NumericMatrix <span class="op">&amp;</span>block_coords<span class="op">)</span> <span class="at">const</span><span class="op">;</span></span>
+<span id="cb3-70"><a href="#cb3-70" tabindex="-1"></a></span>
+<span id="cb3-71"><a href="#cb3-71" tabindex="-1"></a>    <span class="dt">void</span> close<span class="op">();</span></span>
+<span id="cb3-72"><a href="#cb3-72" tabindex="-1"></a><span class="op">};</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="examples">Examples<a class="anchor" aria-label="anchor" href="#examples"></a>

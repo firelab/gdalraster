@@ -65,7 +65,7 @@ attributes."><meta property="og:image" content="https://firelab.github.io/gdalra
 
     <a class="navbar-brand me-2" href="../index.html">gdalraster</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.7.0.9060</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.7.0.9070</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -349,7 +349,10 @@ format, and they may read back differently after the dataset is re-opened
 (e.g., netCDF does not store them, and derives them from CF attributes of
 the indexing variable such as its unit). <code>options</code> is a character vector
 of driver-specific <code>NAME=VALUE</code> dimension creation options, or <code>NULL</code>,
-e.g., <code>"UNLIMITED=YES"</code> for netCDF.</p>
+e.g., <code>"UNLIMITED=YES"</code> for netCDF. A netCDF dimension created with that
+option is unlimited: it starts with size <code>0</code> whatever <code>size</code> was
+given, and arrays on it are grown with
+<code>$resize()</code> of class <code><a href="GDALMDArray-class.html">GDALMDArray</a></code> before writing.</p>
 <p><code>$createMDArray(path, dim_paths, data_type, options)</code><br>
 Creates an array and returns it as an object of class
 <code><a href="GDALMDArray-class.html">GDALMDArray</a></code>, ready for <code>$write()</code>. <code>path</code> is the

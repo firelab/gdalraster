@@ -22,7 +22,8 @@ As of 2026-11-25:
 | 5 | `$adviseRead()`, `$getProcessingChunkSize()`, `$getStatistics()`, `$computeStatistics()`, `$cache()`; [`mdim_chunk_index()`](https://firelab.github.io/gdalraster/reference/mdim_chunk_index.md) | merged ([\#1040](https://github.com/firelab/gdalraster/pull/1040)) |
 | 6 | `$getRawBlockInfo()`, `$getRawBlockRefs()`; [`mdim_block_refs()`](https://firelab.github.io/gdalraster/reference/mdim_block_refs.md) (GDAL \>= 3.12) | merged ([\#1043](https://github.com/firelab/gdalraster/pull/1043)) |
 | 7a | creating: [`mdim_create()`](https://firelab.github.io/gdalraster/reference/mdim_create.md); `$createGroup()`, `$createDimension()`, `$createMDArray()`, `$setAttribute()`, `$deleteAttribute()` | merged ([\#1045](https://github.com/firelab/gdalraster/pull/1045)) |
-| 7b | writing: `$write()` and the `$set*()` methods of `GDALMDArray` | this update |
+| 7b | writing: `$write()` and the `$set*()` methods of `GDALMDArray` | merged ([\#1048](https://github.com/firelab/gdalraster/pull/1048)) |
+| 7c | growing an array: `$resize()` | this update |
 | 8 | `GDALAlg` integration and a package vignette | planned |
 
 See
@@ -268,6 +269,7 @@ class GDALMDArrayR {  // exposed to R as GDALMDArray
                const Rcpp::Nullable<Rcpp::NumericVector> &start,
                const Rcpp::Nullable<Rcpp::NumericVector> &count,
                const Rcpp::Nullable<Rcpp::NumericVector> &step);
+    void resize(const Rcpp::NumericVector &new_sizes);
     bool setNoDataValue(double nodata);
     bool setScale(double scale);
     bool setOffset(double offset);

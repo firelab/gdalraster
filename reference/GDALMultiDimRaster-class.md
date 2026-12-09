@@ -266,7 +266,11 @@ differently after the dataset is re-opened (e.g., netCDF does not store
 them, and derives them from CF attributes of the indexing variable such
 as its unit). `options` is a character vector of driver-specific
 `NAME=VALUE` dimension creation options, or `NULL`, e.g.,
-`"UNLIMITED=YES"` for netCDF.
+`"UNLIMITED=YES"` for netCDF. A netCDF dimension created with that
+option is unlimited: it starts with size `0` whatever `size` was given,
+and arrays on it are grown with `$resize()` of class
+[`GDALMDArray`](https://firelab.github.io/gdalraster/reference/GDALMDArray-class.md)
+before writing.
 
 `$createMDArray(path, dim_paths, data_type, options)`  
 Creates an array and returns it as an object of class

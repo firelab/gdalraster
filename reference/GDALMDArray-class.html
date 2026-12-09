@@ -69,7 +69,7 @@ varying first (e.g., time, lat, lon)."><meta property="og:image" content="https:
 
     <a class="navbar-brand me-2" href="../index.html">gdalraster</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.7.0.9060</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.7.0.9070</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -184,32 +184,33 @@ varying first (e.g., <code>time, lat, lon</code>).</p>
 <span id="cb1-25"><a href="#cb1-25" tabindex="-1"></a></span>
 <span id="cb1-26"><a href="#cb1-26" tabindex="-1"></a>arr<span class="sc">$</span><span class="fu">read</span>(start, count, step)</span>
 <span id="cb1-27"><a href="#cb1-27" tabindex="-1"></a>arr<span class="sc">$</span><span class="fu">write</span>(data, start, count, step)</span>
-<span id="cb1-28"><a href="#cb1-28" tabindex="-1"></a></span>
-<span id="cb1-29"><a href="#cb1-29" tabindex="-1"></a>arr<span class="sc">$</span><span class="fu">setNoDataValue</span>(nodata)</span>
-<span id="cb1-30"><a href="#cb1-30" tabindex="-1"></a>arr<span class="sc">$</span><span class="fu">setScale</span>(scale)</span>
-<span id="cb1-31"><a href="#cb1-31" tabindex="-1"></a>arr<span class="sc">$</span><span class="fu">setOffset</span>(offset)</span>
-<span id="cb1-32"><a href="#cb1-32" tabindex="-1"></a>arr<span class="sc">$</span><span class="fu">setUnit</span>(unit)</span>
-<span id="cb1-33"><a href="#cb1-33" tabindex="-1"></a>arr<span class="sc">$</span><span class="fu">setSpatialRef</span>(srs)</span>
-<span id="cb1-34"><a href="#cb1-34" tabindex="-1"></a></span>
-<span id="cb1-35"><a href="#cb1-35" tabindex="-1"></a>arr<span class="sc">$</span><span class="fu">getView</span>(view_expr)</span>
-<span id="cb1-36"><a href="#cb1-36" tabindex="-1"></a>arr<span class="sc">$</span><span class="fu">transpose</span>(axes)</span>
-<span id="cb1-37"><a href="#cb1-37" tabindex="-1"></a>arr<span class="sc">$</span><span class="fu">getUnscaled</span>()</span>
-<span id="cb1-38"><a href="#cb1-38" tabindex="-1"></a>arr<span class="sc">$</span><span class="fu">getMask</span>(options)</span>
-<span id="cb1-39"><a href="#cb1-39" tabindex="-1"></a>arr<span class="sc">$</span><span class="fu">getResampled</span>(new_dim_sizes, resample_alg, target_srs, options)</span>
-<span id="cb1-40"><a href="#cb1-40" tabindex="-1"></a>arr<span class="sc">$</span><span class="fu">getGridded</span>(grid_options, x_array, y_array, options)</span>
-<span id="cb1-41"><a href="#cb1-41" tabindex="-1"></a></span>
-<span id="cb1-42"><a href="#cb1-42" tabindex="-1"></a>arr<span class="sc">$</span><span class="fu">adviseRead</span>(start, count, options)</span>
-<span id="cb1-43"><a href="#cb1-43" tabindex="-1"></a>arr<span class="sc">$</span><span class="fu">getProcessingChunkSize</span>(max_chunk_memory)</span>
-<span id="cb1-44"><a href="#cb1-44" tabindex="-1"></a>arr<span class="sc">$</span><span class="fu">getStatistics</span>(approx_ok, force)</span>
-<span id="cb1-45"><a href="#cb1-45" tabindex="-1"></a>arr<span class="sc">$</span><span class="fu">computeStatistics</span>(approx_ok, options)</span>
-<span id="cb1-46"><a href="#cb1-46" tabindex="-1"></a>arr<span class="sc">$</span><span class="fu">cache</span>(options)</span>
-<span id="cb1-47"><a href="#cb1-47" tabindex="-1"></a></span>
-<span id="cb1-48"><a href="#cb1-48" tabindex="-1"></a>arr<span class="sc">$</span><span class="fu">getRawBlockInfo</span>(block_coords)</span>
-<span id="cb1-49"><a href="#cb1-49" tabindex="-1"></a>arr<span class="sc">$</span><span class="fu">getRawBlockRefs</span>(block_coords)</span>
-<span id="cb1-50"><a href="#cb1-50" tabindex="-1"></a></span>
-<span id="cb1-51"><a href="#cb1-51" tabindex="-1"></a>arr<span class="sc">$</span><span class="fu">asClassicDataset</span>(idx_xdim, idx_ydim, options)</span>
-<span id="cb1-52"><a href="#cb1-52" tabindex="-1"></a></span>
-<span id="cb1-53"><a href="#cb1-53" tabindex="-1"></a>arr<span class="sc">$</span><span class="fu">close</span>()</span></code></pre><p></p></div>
+<span id="cb1-28"><a href="#cb1-28" tabindex="-1"></a>arr<span class="sc">$</span><span class="fu">resize</span>(new_sizes)</span>
+<span id="cb1-29"><a href="#cb1-29" tabindex="-1"></a></span>
+<span id="cb1-30"><a href="#cb1-30" tabindex="-1"></a>arr<span class="sc">$</span><span class="fu">setNoDataValue</span>(nodata)</span>
+<span id="cb1-31"><a href="#cb1-31" tabindex="-1"></a>arr<span class="sc">$</span><span class="fu">setScale</span>(scale)</span>
+<span id="cb1-32"><a href="#cb1-32" tabindex="-1"></a>arr<span class="sc">$</span><span class="fu">setOffset</span>(offset)</span>
+<span id="cb1-33"><a href="#cb1-33" tabindex="-1"></a>arr<span class="sc">$</span><span class="fu">setUnit</span>(unit)</span>
+<span id="cb1-34"><a href="#cb1-34" tabindex="-1"></a>arr<span class="sc">$</span><span class="fu">setSpatialRef</span>(srs)</span>
+<span id="cb1-35"><a href="#cb1-35" tabindex="-1"></a></span>
+<span id="cb1-36"><a href="#cb1-36" tabindex="-1"></a>arr<span class="sc">$</span><span class="fu">getView</span>(view_expr)</span>
+<span id="cb1-37"><a href="#cb1-37" tabindex="-1"></a>arr<span class="sc">$</span><span class="fu">transpose</span>(axes)</span>
+<span id="cb1-38"><a href="#cb1-38" tabindex="-1"></a>arr<span class="sc">$</span><span class="fu">getUnscaled</span>()</span>
+<span id="cb1-39"><a href="#cb1-39" tabindex="-1"></a>arr<span class="sc">$</span><span class="fu">getMask</span>(options)</span>
+<span id="cb1-40"><a href="#cb1-40" tabindex="-1"></a>arr<span class="sc">$</span><span class="fu">getResampled</span>(new_dim_sizes, resample_alg, target_srs, options)</span>
+<span id="cb1-41"><a href="#cb1-41" tabindex="-1"></a>arr<span class="sc">$</span><span class="fu">getGridded</span>(grid_options, x_array, y_array, options)</span>
+<span id="cb1-42"><a href="#cb1-42" tabindex="-1"></a></span>
+<span id="cb1-43"><a href="#cb1-43" tabindex="-1"></a>arr<span class="sc">$</span><span class="fu">adviseRead</span>(start, count, options)</span>
+<span id="cb1-44"><a href="#cb1-44" tabindex="-1"></a>arr<span class="sc">$</span><span class="fu">getProcessingChunkSize</span>(max_chunk_memory)</span>
+<span id="cb1-45"><a href="#cb1-45" tabindex="-1"></a>arr<span class="sc">$</span><span class="fu">getStatistics</span>(approx_ok, force)</span>
+<span id="cb1-46"><a href="#cb1-46" tabindex="-1"></a>arr<span class="sc">$</span><span class="fu">computeStatistics</span>(approx_ok, options)</span>
+<span id="cb1-47"><a href="#cb1-47" tabindex="-1"></a>arr<span class="sc">$</span><span class="fu">cache</span>(options)</span>
+<span id="cb1-48"><a href="#cb1-48" tabindex="-1"></a></span>
+<span id="cb1-49"><a href="#cb1-49" tabindex="-1"></a>arr<span class="sc">$</span><span class="fu">getRawBlockInfo</span>(block_coords)</span>
+<span id="cb1-50"><a href="#cb1-50" tabindex="-1"></a>arr<span class="sc">$</span><span class="fu">getRawBlockRefs</span>(block_coords)</span>
+<span id="cb1-51"><a href="#cb1-51" tabindex="-1"></a></span>
+<span id="cb1-52"><a href="#cb1-52" tabindex="-1"></a>arr<span class="sc">$</span><span class="fu">asClassicDataset</span>(idx_xdim, idx_ydim, options)</span>
+<span id="cb1-53"><a href="#cb1-53" tabindex="-1"></a></span>
+<span id="cb1-54"><a href="#cb1-54" tabindex="-1"></a>arr<span class="sc">$</span><span class="fu">close</span>()</span></code></pre><p></p></div>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
@@ -346,7 +347,29 @@ are written as the nodata value of the array if it has one (set it with
 written as <code>NaN</code> to an array of floating point type, and is an error for
 an array of integer type. <code>NA</code> in character data is written as an empty
 string. Values are written as given, i.e., scale and offset are not
-applied.</p>
+applied. Writing does not extend an array: a hyperslab that reaches
+beyond the current size of a dimension is an error, see
+<code>$resize()</code>.</p>
+<p><code>$resize(new_sizes)</code><br>
+Resizes the array. <code>new_sizes</code> is a numeric vector with the new size of
+each dimension, in order, where <code>NA</code> keeps the current size of a
+dimension. The dimensions themselves are resized, so every other array
+that uses them is affected too (e.g., the coordinate array of a time
+dimension). To append along a dimension, grow it and then write the new
+hyperslab with <code>$write()</code>, giving <code>start</code> as the previous size.
+Elements that have not been written read as the fill value of the
+format (generally the nodata value if one is set). What is possible
+depends on the format:</p><ul><li><p>netCDF: only an unlimited dimension can grow, and none can shrink. A
+dimension is unlimited if it was created with the option
+<code>"UNLIMITED=YES"</code> (see <code>$createDimension()</code> of class
+<code><a href="GDALMultiDimRaster-class.html">GDALMultiDimRaster</a></code>). An unlimited dimension
+starts with size <code>0</code> whatever size was given, so an array on it must
+be resized before anything can be written to it.</p></li>
+<li><p>Zarr: any dimension can grow, and none can shrink.</p></li>
+<li><p>MEM: any dimension can grow or shrink.</p></li>
+</ul><p>Other formats do not support resizing, in which case the full size of
+each dimension must be given when it is created. No return value. An
+error is raised if the array cannot be resized. Requires GDAL &gt;= 3.7.</p>
 <p>The five methods below set properties of the array. Each returns a
 logical value, <code>TRUE</code> on success or <code>FALSE</code> if the property could not be
 set (with an alert, unless the <code>$quiet</code> field is <code>TRUE</code>). As for the set
