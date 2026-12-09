@@ -1,11 +1,13 @@
 # Changelog
 
-## gdalraster 2.7.0.9050 (dev)
+## gdalraster 2.7.0.9060 (dev)
 
 - class `GDALMDArray`: add `$write()` to write an array or a hyperslab
   of it, and `$setNoDataValue()`, `$setScale()`, `$setOffset()`,
   `$setUnit()` and `$setSpatialRef()`, for an array of a dataset open
-  for update (2026-12-03)
+  for update
+  ([\#1048](https://github.com/firelab/gdalraster/issues/1048))
+  (2026-12-03)
 
 - add creation of multidimensional datasets:
   [`mdim_create()`](https://firelab.github.io/gdalraster/reference/mdim_create.md)

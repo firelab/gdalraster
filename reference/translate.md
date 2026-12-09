@@ -62,14 +62,14 @@ args <- c(args, "-of", "HFA", "-co", "COMPRESSED=YES")
 
 translate(elev_file, img_file, args)
 #>  ■■■■■■■■■■■■■■■■                  50% |  ETA:  0s
-#> ✔ Done (8ms)
+#> ✔ Done (11ms)
 #> 
 
 ds <- new(GDALRaster, img_file)
 ds$info()
 #> Driver: HFA/Erdas Imagine Images (.img)
-#> Files: /tmp/RtmpxYlotT/storml_elev_90m.img
-#>        /tmp/RtmpxYlotT/storml_elev_90m.img.aux.xml
+#> Files: /tmp/RtmprIr6Nz/storml_elev_90m.img
+#>        /tmp/RtmprIr6Nz/storml_elev_90m.img.aux.xml
 #> Size is 48, 36
 #> Coordinate System is:
 #> PROJCRS["NAD83 / UTM zone 12N",

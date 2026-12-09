@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">gdalraster</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.7.0.9050</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.7.0.9060</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -57,8 +57,8 @@
     </div>
 
     <div class="section level2">
-<h2 class="pkg-version" data-toc-text="2.7.0.9050" id="gdalraster-2709050-dev">gdalraster 2.7.0.9050 (dev)<a class="anchor" aria-label="anchor" href="#gdalraster-2709050-dev"></a></h2>
-<ul><li><p>class <code>GDALMDArray</code>: add <code>$write()</code> to write an array or a hyperslab of it, and <code>$setNoDataValue()</code>, <code>$setScale()</code>, <code>$setOffset()</code>, <code>$setUnit()</code> and <code>$setSpatialRef()</code>, for an array of a dataset open for update (2026-12-03)</p></li>
+<h2 class="pkg-version" data-toc-text="2.7.0.9060" id="gdalraster-2709060-dev">gdalraster 2.7.0.9060 (dev)<a class="anchor" aria-label="anchor" href="#gdalraster-2709060-dev"></a></h2>
+<ul><li><p>class <code>GDALMDArray</code>: add <code>$write()</code> to write an array or a hyperslab of it, and <code>$setNoDataValue()</code>, <code>$setScale()</code>, <code>$setOffset()</code>, <code>$setUnit()</code> and <code>$setSpatialRef()</code>, for an array of a dataset open for update (<a href="https://github.com/firelab/gdalraster/issues/1048" class="external-link">#1048</a>) (2026-12-03)</p></li>
 <li><p>add creation of multidimensional datasets: <code><a href="../reference/mdim_create.html">mdim_create()</a></code> creates a new dataset open for update; class <code>GDALMultiDimRaster</code> gains <code>$createGroup()</code>, <code>$createDimension()</code>, <code>$createMDArray()</code>, <code>$setAttribute()</code> and <code>$deleteAttribute()</code> (<a href="https://github.com/firelab/gdalraster/issues/1045" class="external-link">#1045</a>) (2026-11-25)</p></li>
 <li><p>class <code>GDALMDArray</code>: add methods <code>$getRawBlockInfo()</code> and <code>$getRawBlockRefs()</code> returning the file, byte offset, size and encoding information of stored blocks, without reading them; add <code><a href="../reference/mdim_block_refs.html">mdim_block_refs()</a></code>: raw block references with the chunk index for an array or a hyperslab (GDAL &gt;= 3.12) (<a href="https://github.com/firelab/gdalraster/issues/1043" class="external-link">#1043</a>, 2026-11-23)</p></li>
 <li><p><code>show()</code> methods of classes <code>GDALRaster</code>, <code>GDALMultiDimRaster</code>, <code>GDALVector</code> and <code>VSIFile</code>: print a short placeholder for an inline XML data source name (e.g., a VRT string), shorten a long DSN in the middle with “…”, and print braces in a DSN literally instead of passing them to {cli} as glue expressions; <code>GDALMultiDimRaster$openMDArray()</code> and other methods that open an array or group by path now report the GDAL error message when opening fails, instead of only “not found” (<a href="https://github.com/firelab/gdalraster/issues/1041" class="external-link">#1041</a>) (2026-11-22)</p></li>
