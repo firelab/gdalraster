@@ -258,7 +258,10 @@ format, and they may read back differently after the dataset is re-opened
 (e.g., netCDF does not store them, and derives them from CF attributes of
 the indexing variable such as its unit). \code{options} is a character vector
 of driver-specific \code{NAME=VALUE} dimension creation options, or \code{NULL},
-e.g., \code{"UNLIMITED=YES"} for netCDF.
+e.g., \code{"UNLIMITED=YES"} for netCDF. A netCDF dimension created with that
+option is unlimited: it starts with size \code{0} whatever \code{size} was
+given, and arrays on it are grown with
+\code{$resize()} of class \code{\link{GDALMDArray}} before writing.
 
 \code{$createMDArray(path, dim_paths, data_type, options)}\cr
 Creates an array and returns it as an object of class

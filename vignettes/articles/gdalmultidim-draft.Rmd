@@ -28,7 +28,8 @@ The bindings are being added to the development version of **gdalraster** in a s
 | 5 | `$adviseRead()`, `$getProcessingChunkSize()`, `$getStatistics()`, `$computeStatistics()`, `$cache()`; `mdim_chunk_index()` | merged ([#1040](https://github.com/firelab/gdalraster/pull/1040)) |
 | 6 | `$getRawBlockInfo()`, `$getRawBlockRefs()`; `mdim_block_refs()` (GDAL >= 3.12) | merged ([#1043](https://github.com/firelab/gdalraster/pull/1043)) |
 | 7a | creating: `mdim_create()`; `$createGroup()`, `$createDimension()`, `$createMDArray()`, `$setAttribute()`, `$deleteAttribute()` | merged ([#1045](https://github.com/firelab/gdalraster/pull/1045)) |
-| 7b | writing: `$write()` and the `$set*()` methods of `GDALMDArray` | this update |
+| 7b | writing: `$write()` and the `$set*()` methods of `GDALMDArray` | merged ([#1048](https://github.com/firelab/gdalraster/pull/1048)) |
+| 7c | growing an array: `$resize()` | this update |
 | 8 | `GDALAlg` integration and a package vignette | planned |
 
 See `?GDALMultiDimRaster`, `?GDALMDArray`, `?mdim_read`, `?mdim_chunk_index`, `?mdim_block_refs` and `?mdim_create` for the interface as implemented. The class definitions below are kept as the plan for the remaining work, and may differ in detail from what has been merged.
@@ -181,6 +182,7 @@ class GDALMDArrayR {  // exposed to R as GDALMDArray
                const Rcpp::Nullable<Rcpp::NumericVector> &start,
                const Rcpp::Nullable<Rcpp::NumericVector> &count,
                const Rcpp::Nullable<Rcpp::NumericVector> &step);
+    void resize(const Rcpp::NumericVector &new_sizes);
     bool setNoDataValue(double nodata);
     bool setScale(double scale);
     bool setOffset(double offset);

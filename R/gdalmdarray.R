@@ -70,6 +70,7 @@
 #'
 #' arr$read(start, count, step)
 #' arr$write(data, start, count, step)
+#' arr$resize(new_sizes)
 #'
 #' arr$setNoDataValue(nodata)
 #' arr$setScale(scale)
@@ -236,7 +237,32 @@
 #' written as `NaN` to an array of floating point type, and is an error for
 #' an array of integer type. `NA` in character data is written as an empty
 #' string. Values are written as given, i.e., scale and offset are not
-#' applied.
+#' applied. Writing does not extend an array: a hyperslab that reaches
+#' beyond the current size of a dimension is an error, see
+#' \code{$resize()}.
+#'
+#' \code{$resize(new_sizes)}\cr
+#' Resizes the array. `new_sizes` is a numeric vector with the new size of
+#' each dimension, in order, where `NA` keeps the current size of a
+#' dimension. The dimensions themselves are resized, so every other array
+#' that uses them is affected too (e.g., the coordinate array of a time
+#' dimension). To append along a dimension, grow it and then write the new
+#' hyperslab with \code{$write()}, giving `start` as the previous size.
+#' Elements that have not been written read as the fill value of the
+#' format (generally the nodata value if one is set). What is possible
+#' depends on the format:
+#' * netCDF: only an unlimited dimension can grow, and none can shrink. A
+#'   dimension is unlimited if it was created with the option
+#'   `"UNLIMITED=YES"` (see \code{$createDimension()} of class
+#'   [`GDALMultiDimRaster`][GDALMultiDimRaster]). An unlimited dimension
+#'   starts with size `0` whatever size was given, so an array on it must
+#'   be resized before anything can be written to it.
+#' * Zarr: any dimension can grow, and none can shrink.
+#' * MEM: any dimension can grow or shrink.
+#'
+#' Other formats do not support resizing, in which case the full size of
+#' each dimension must be given when it is created. No return value. An
+#' error is raised if the array cannot be resized. Requires GDAL >= 3.7.
 #'
 #' The five methods below set properties of the array. Each returns a
 #' logical value, `TRUE` on success or `FALSE` if the property could not be

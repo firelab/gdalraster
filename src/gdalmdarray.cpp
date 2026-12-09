@@ -1227,6 +1227,43 @@ void GDALMDArrayR::write(
         Rcpp::stop("write array failed");
 }
 
+void GDALMDArrayR::resize(const Rcpp::NumericVector &new_sizes) {
+    checkUpdateAccess_();
+
+// requires GDAL >= 3.7 for GDALMDArrayResize()
+#if GDAL_VERSION_NUM < GDAL_COMPUTE_VERSION(3, 7, 0)
+    Rcpp::stop("resize() requires GDAL >= 3.7");
+#else
+    size_t nDims = 0;
+    GDALDimensionH *pahDims = GDALMDArrayGetDimensions(m_hArray, &nDims);
+    std::vector<GUInt64> anNewSizes(nDims, 0);
+    for (size_t i = 0; i < nDims; ++i)
+        anNewSizes[i] = GDALDimensionGetSize(pahDims[i]);
+    if (pahDims != nullptr)
+        GDALReleaseDimensions(pahDims, nDims);
+
+    if (nDims == 0)
+        Rcpp::stop("the array has no dimensions");
+    if (static_cast<size_t>(new_sizes.size()) != nDims) {
+        Rcpp::stop("'new_sizes' must have one value per dimension (" +
+                   std::to_string(nDims) + ")");
+    }
+    // NA keeps the current size of a dimension
+    for (size_t i = 0; i < nDims; ++i) {
+        if (Rcpp::NumericVector::is_na(new_sizes[i]))
+            continue;
+        if (!is_whole_in_range_(new_sizes[i], 1,
+                static_cast<double>(MAX_INT_AS_R_NUMERIC_))) {
+            Rcpp::stop("'new_sizes' must be whole numbers >= 1, or NA");
+        }
+        anNewSizes[i] = static_cast<GUInt64>(new_sizes[i]);
+    }
+
+    if (!GDALMDArrayResize(m_hArray, anNewSizes.data(), nullptr))
+        Rcpp::stop("resize array failed");
+#endif
+}
+
 bool GDALMDArrayR::setNoDataValue(double nodata) {
     checkUpdateAccess_();
 
@@ -1489,6 +1526,8 @@ RCPP_MODULE(mod_GDALMDArray) {
         "Return the file locations of stored blocks as a data frame")
     .method("write", &GDALMDArrayR::write,
         "Write a hyperslab of values")
+    .method("resize", &GDALMDArrayR::resize,
+        "Resize the array to new dimension sizes")
     .method("setNoDataValue", &GDALMDArrayR::setNoDataValue,
         "Set the nodata value of the array")
     .method("setScale", &GDALMDArrayR::setScale,

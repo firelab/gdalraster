@@ -91,6 +91,7 @@ class GDALMDArrayR {
                const Rcpp::Nullable<Rcpp::NumericVector> &start,
                const Rcpp::Nullable<Rcpp::NumericVector> &count,
                const Rcpp::Nullable<Rcpp::NumericVector> &step);
+    void resize(const Rcpp::NumericVector &new_sizes);
     bool setNoDataValue(double nodata);
     bool setScale(double scale);
     bool setOffset(double offset);
