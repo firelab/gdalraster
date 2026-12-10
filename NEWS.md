@@ -1,4 +1,6 @@
-# gdalraster 2.7.0.9071 (dev)
+# gdalraster 2.7.0.9080 (dev)
+
+* class `GDALAlg`: return multidim raster output as a dataset object (also fixing #1057) (2026-12-09)
 
 * fix {cli} formatting of GDAL error/debug messages containing curly braces (fixes #1049) (2026-12-09)
 
