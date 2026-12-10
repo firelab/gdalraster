@@ -273,13 +273,12 @@ and the `$outputs()` (plural) method should be called instead. The type
 of the return value corresponds to the type of the single output
 argument value (see method `$argInfo()` above). If the output argument
 has type `"DATASET"`, an object of class `GDALRaster` will be returned
-if the dataset is raster, or an object of class `GDALVector` if the
-dataset is vector. In the latter case, by default the `GDALVector`
-object will be opened on the first layer by index, but a specific layer
-name may be specified by setting the value of the field
-`$outputLayerNameForOpen` before calling the `$output()` method (see
-above). Note that currently, if the output dataset is multidimensional
-raster, only the dataset name will be returned as a character string.
+if the dataset is raster, an object of class `GDALVector` if the dataset
+is vector, or an object of class `GDALMultiDimRaster`if the dataset is
+multidimensional raster. In the `GDALVector` case, the object will be
+opened by default on the first layer by index, but a specific layer name
+may be specified by setting the value of the field
+`$outputLayerNameForOpen` before calling `$output()` (see above).
 
 `$outputs()`  
 Returns the output value(s) of the algorithm as a named list, after it
@@ -620,7 +619,7 @@ args$bbox <- c(323776.1, 5102172.0,  327466.1, 5104782.0)
 
 alg$run()
 #>  ■                                  1% |  ETA:  0s
-#> ✔ Done (7ms)
+#> ✔ Done (10ms)
 #> 
 #> [1] TRUE
 
@@ -628,7 +627,7 @@ alg$run()
 (ds_clip <- alg$output())
 #> C++ object of class <GDALRaster>
 #>   • Driver: GeoTIFF (GTiff)
-#>   • DSN: "/tmp/Rtmph66jtW/elev_clip.tif"
+#>   • DSN: "/tmp/RtmpcGTgHW/elev_clip.tif"
 #>   • Dimensions: 123, 87, 1
 #>   • CRS: NAD83 / UTM zone 12N (EPSG:26912)
 #>   • Pixel resolution: 30.000000, 30.000000
@@ -821,16 +820,13 @@ args <- c("--input", f_shp, "--output", f_gpkg, "--overwrite")
 
 alg$run()
 #> ! GDAL WARNING 1: A geometry of type MULTIPOLYGON is inserted into layer poly_multipoly of geometry type POLYGON, which is not normally allowed by the GeoPackage specification, but the driver will however do it. To create a conformant GeoPackage, if using ogr2ogr, the -nlt option can be used to override the layer geometry type. This warning will no longer be emitted for this combination of layer and feature geometry type.
-#>  ■■■■■■■■■■■■■■■■                  50% |  ETA:  0s
-#> ✔ Done (14ms)
-#> 
 #> [1] TRUE
 
 # output as a GDALVector object
 (lyr <- alg$output())
 #> C++ object of class <GDALVector>
 #>   • Driver: GeoPackage (GPKG)
-#>   • DSN: "/tmp/Rtmph66jtW/polygons_test.gpkg"
+#>   • DSN: "/tmp/RtmpcGTgHW/polygons_test.gpkg"
 #>   • Layer: poly_multipoly
 #>   • CRS: NAD83 (EPSG:4269)
 #>   • Geometry: POLYGON
@@ -838,7 +834,7 @@ alg$run()
 alg$release()
 
 lyr$info()
-#> INFO: Open of `/tmp/Rtmph66jtW/polygons_test.gpkg'
+#> INFO: Open of `/tmp/RtmpcGTgHW/polygons_test.gpkg'
 #>       using driver `GPKG' successful.
 #> 
 #> Layer name: poly_multipoly

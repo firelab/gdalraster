@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">gdalraster</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.7.0.9071</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.7.0.9080</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -57,8 +57,9 @@
     </div>
 
     <div class="section level2">
-<h2 class="pkg-version" data-toc-text="2.7.0.9071" id="gdalraster-2709071-dev">gdalraster 2.7.0.9071 (dev)<a class="anchor" aria-label="anchor" href="#gdalraster-2709071-dev"></a></h2>
-<ul><li><p>fix {cli} formatting of GDAL error/debug messages containing curly braces (fixes <a href="https://github.com/firelab/gdalraster/issues/1049" class="external-link">#1049</a>) (2026-12-09)</p></li>
+<h2 class="pkg-version" data-toc-text="2.7.0.9080" id="gdalraster-2709080-dev">gdalraster 2.7.0.9080 (dev)<a class="anchor" aria-label="anchor" href="#gdalraster-2709080-dev"></a></h2>
+<ul><li><p>class <code>GDALAlg</code>: return multidim raster output as a dataset object (also fixing <a href="https://github.com/firelab/gdalraster/issues/1057" class="external-link">#1057</a>) (2026-12-09)</p></li>
+<li><p>fix {cli} formatting of GDAL error/debug messages containing curly braces (fixes <a href="https://github.com/firelab/gdalraster/issues/1049" class="external-link">#1049</a>) (2026-12-09)</p></li>
 <li><p>class <code>GDALMDArray</code>: add <code>$resize()</code> to grow an array along its dimensions (e.g., an unlimited netCDF dimension, or any dimension of a Zarr array), so that data can be appended with <code>$write()</code>, requires GDAL &gt;= 3.7 (<a href="https://github.com/firelab/gdalraster/issues/1050" class="external-link">#1050</a>) (2026-12-09)</p></li>
 <li><p>class <code>GDALMDArray</code>: add <code>$write()</code> to write an array or a hyperslab of it, and <code>$setNoDataValue()</code>, <code>$setScale()</code>, <code>$setOffset()</code>, <code>$setUnit()</code> and <code>$setSpatialRef()</code>, for an array of a dataset open for update (<a href="https://github.com/firelab/gdalraster/issues/1048" class="external-link">#1048</a>) (2026-12-03)</p></li>
 <li><p>add creation of multidimensional datasets: <code><a href="../reference/mdim_create.html">mdim_create()</a></code> creates a new dataset open for update; class <code>GDALMultiDimRaster</code> gains <code>$createGroup()</code>, <code>$createDimension()</code>, <code>$createMDArray()</code>, <code>$setAttribute()</code> and <code>$deleteAttribute()</code> (<a href="https://github.com/firelab/gdalraster/issues/1045" class="external-link">#1045</a>) (2026-11-25)</p></li>
