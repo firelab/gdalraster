@@ -230,14 +230,13 @@
 #' the return value corresponds to the type of the single output argument value
 #' (see method \code{$argInfo()} above).
 #' If the output argument has type `"DATASET"`, an object of class `GDALRaster`
-#' will be returned if the dataset is raster, or an object of class
-#' `GDALVector` if the dataset is vector. In the latter case, by default the
-#' `GDALVector` object will be opened on the first layer by index, but a
-#' specific layer name may be specified by setting the value of the field
-#' \code{$outputLayerNameForOpen} before calling the \code{$output()} method
-#' (see above).
-#' Note that currently, if the output dataset is multidimensional raster, only
-#' the dataset name will be returned as a character string.
+#' will be returned if the dataset is raster, an object of class
+#' `GDALVector` if the dataset is vector, or an object of class
+#' `GDALMultiDimRaster`if the dataset is multidimensional raster.
+#' In the `GDALVector` case, the object will be opened by default on the first
+#' layer by index, but a specific layer name may be specified by setting the
+#' value of the field \code{$outputLayerNameForOpen} before calling
+#' \code{$output()} (see above).
 #'
 #' \code{$outputs()}\cr
 #' Returns the output value(s) of the algorithm as a named list, after it has

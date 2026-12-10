@@ -330,6 +330,18 @@ test_that("algorithm run/output/outputs work", {
 
     out_ds$close()
     ds$close()
+
+    # multidim output returned as object
+    # https://github.com/firelab/gdalraster/issues/1057
+    f <- system.file("extdata/mdim_small.nc", package = "gdalraster")
+    f_out <- tempfile(fileext = ".nc")
+    on.exit(deleteDataset(f_out), add = TRUE)
+    alg <- new(GDALAlg, "mdim convert", c(f, f_out))
+    expect_true(alg$run())
+    expect_no_error(ds <- alg$output())
+    expect_true(is(ds, "Rcpp_GDALMultiDimRaster"))
+    alg$release()
+    ds$close()
 })
 
 test_that("`setVectorArgsFromObject` and `outputLayerNameForOpen` work", {

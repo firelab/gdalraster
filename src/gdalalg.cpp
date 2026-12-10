@@ -22,6 +22,8 @@
 #include <vector>
 
 #include "gdalraster.h"
+#include "gdalvector.h"
+#include "gdalmultidimraster.h"
 #include "rcpp_util.h"
 
 using std::string_literals::operator""s;
@@ -2090,11 +2092,16 @@ SEXP GDALAlg::getArgValue_(const GDALAlgorithmArgH &hArg) const {
                 out = Rcpp::wrap(Rcpp::object<GDALVector>(lyr.release()));
             }
             else if (ds_type & GDAL_OF_MULTIDIM_RASTER) {
-                // multidim raster currently only as dataset name
-                out = Rcpp::wrap(GDALArgDatasetValueGetName(hArgDSValue));
+                std::string ds_name(GDALArgDatasetValueGetName(hArgDSValue));
+                auto ds = std::make_unique<GDALMultiDimRaster>();
+                ds->setDataset_(hDS, ds_name);
+                // owned by R, no copy (see the raster case above)
+                out = Rcpp::wrap(
+                    Rcpp::object<GDALMultiDimRaster>(ds.release()));
             }
             else {
                 // should not occur
+                GDALReleaseDataset(hDS);
                 out = Rcpp::wrap("unrecognized dataset type");
             }
 
