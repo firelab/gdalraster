@@ -53,7 +53,7 @@ jobs:
       image: ${{ matrix.config.container }}
 
     steps:
-      - uses: r-hub/actions/checkout@02be5ffbeae2b0d553da66acded089da11a1fb8f # v1.8.1
+      - uses: r-hub/actions/checkout@b615722f07e2d920c31552d54d350d5e60ac43f6 # v1.8.3
       - uses: r-hub/actions/platform-info@b615722f07e2d920c31552d54d350d5e60ac43f6 # v1.8.3
         with:
           token: ${{ secrets.RHUB_TOKEN }}
@@ -78,7 +78,7 @@ jobs:
         config: ${{ fromJson(needs.setup.outputs.platforms) }}
 
     steps:
-      - uses: r-hub/actions/checkout@02be5ffbeae2b0d553da66acded089da11a1fb8f # v1.8.1
+      - uses: r-hub/actions/checkout@b615722f07e2d920c31552d54d350d5e60ac43f6 # v1.8.3
       - uses: r-hub/actions/setup-r@b615722f07e2d920c31552d54d350d5e60ac43f6 # v1.8.3
         with:
           job-config: ${{ matrix.config.job-config }}
