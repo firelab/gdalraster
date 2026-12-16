@@ -34,8 +34,7 @@ ordered with the last dimension varying fastest.
 \code{mdim_chunk_index()} returns a matrix of chunk indexes, start offsets and
 sizes for iterating I/O operations over an array of a GDAL Multidimensional
 Raster dataset, one row per chunk. It is the multidimensional counterpart
-of \code{\link[=make_chunk_index]{make_chunk_index()}}. \strong{This function is experimental}. Its interface
-may change in future releases.
+of \code{\link[=make_chunk_index]{make_chunk_index()}}.
 }
 \details{
 The chunks tile the array exactly, on a regular grid of \code{chunk_size}

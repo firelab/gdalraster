@@ -50,8 +50,6 @@ Raster dataset, and returns a vector with an attribute \code{"gis"} describing
 the dimensions and coordinates of the values read. It is the
 multidimensional counterpart of \code{\link[=read_ds]{read_ds()}}, and uses
 \code{\link[=GDALMDArray]{GDALMDArray$read()}}. Requires GDAL >= 3.2.
-\strong{This function is experimental}. Its interface may change in future
-releases.
 }
 \details{
 Values are returned as stored, in the same order as returned by
