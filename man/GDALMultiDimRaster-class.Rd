@@ -5,7 +5,7 @@
 \alias{Rcpp_GDALMultiDimRaster}
 \alias{Rcpp_GDALMultiDimRaster-class}
 \alias{GDALMultiDimRaster}
-\title{Class encapsulating a multidimensional raster dataset (experimental)}
+\title{Class encapsulating a multidimensional raster dataset}
 \description{
 \code{GDALMultiDimRaster} provides an interface for accessing a dataset in the
 GDAL Multidimensional Raster Data Model
@@ -29,8 +29,8 @@ path without a leading \code{"/"} is taken from the root. Groups and dimensions
 are returned as plain \R lists and data frames. Arrays are opened as
 objects of class \code{\link{GDALMDArray}}.
 
-\strong{This class is experimental}. Its interface may change in future releases.
-Requires GDAL >= 3.2.
+Requires GDAL >= 3.2. See \code{vignette("mdim-api-overview")} for an
+introduction.
 
 \code{GDALMultiDimRaster} is a C++ class exposed directly to \R (via
 \code{RCPP_EXPOSED_CLASS}). Fields and methods of the class are accessed using

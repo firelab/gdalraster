@@ -173,8 +173,6 @@ mdim_as_classic <- function(dsn, array_name, idx_xdim, idx_ydim,
 #' the dimensions and coordinates of the values read. It is the
 #' multidimensional counterpart of [read_ds()], and uses
 #' [`GDALMDArray$read()`][GDALMDArray]. Requires GDAL >= 3.2.
-#' **This function is experimental**. Its interface may change in future
-#' releases.
 #'
 #' @details
 #' Values are returned as stored, in the same order as returned by
@@ -379,8 +377,7 @@ mdim_read <- function(x, array_name, start = NULL, count = NULL, step = NULL,
 #' `mdim_chunk_index()` returns a matrix of chunk indexes, start offsets and
 #' sizes for iterating I/O operations over an array of a GDAL Multidimensional
 #' Raster dataset, one row per chunk. It is the multidimensional counterpart
-#' of [make_chunk_index()]. **This function is experimental**. Its interface
-#' may change in future releases.
+#' of [make_chunk_index()].
 #'
 #' @details
 #' The chunks tile the array exactly, on a regular grid of `chunk_size`
@@ -538,8 +535,7 @@ mdim_chunk_index <- function(x, chunk_size = NULL, start = NULL,
 #' to fetch the raw bytes of a block directly (e.g., with a byte range
 #' request), or to build a table of references to the blocks of a set of
 #' files (a "virtual" dataset in the style of kerchunk or VirtualiZarr).
-#' Requires GDAL >= 3.12. **This function is experimental**. Its interface
-#' may change in future releases.
+#' Requires GDAL >= 3.12.
 #'
 #' @details
 #' The blocks are those of [mdim_chunk_index()] with the block size of the
@@ -626,8 +622,7 @@ mdim_block_refs <- function(x, start = NULL, count = NULL) {
 #' attributes are then added with methods of that class, and values are
 #' written with \code{$write()} of class [`GDALMDArray`][GDALMDArray].
 #' Wrapper of `GDALCreateMultiDimensional()` in the GDAL API. Requires
-#' GDAL >= 3.2. **This function is experimental**. Its interface may change
-#' in future releases.
+#' GDAL >= 3.2.
 #'
 #' @details
 #' Data may not be written to the file until the dataset is closed, which

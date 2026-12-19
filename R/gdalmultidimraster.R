@@ -3,7 +3,7 @@
 #' @aliases
 #' Rcpp_GDALMultiDimRaster Rcpp_GDALMultiDimRaster-class GDALMultiDimRaster
 #'
-#' @title Class encapsulating a multidimensional raster dataset (experimental)
+#' @title Class encapsulating a multidimensional raster dataset
 #'
 #' @description
 #' `GDALMultiDimRaster` provides an interface for accessing a dataset in the
@@ -26,8 +26,8 @@
 #' are returned as plain \R lists and data frames. Arrays are opened as
 #' objects of class [`GDALMDArray`][GDALMDArray].
 #'
-#' **This class is experimental**. Its interface may change in future releases.
-#' Requires GDAL >= 3.2.
+#' Requires GDAL >= 3.2. See `vignette("mdim-api-overview")` for an
+#' introduction.
 #'
 #' `GDALMultiDimRaster` is a C++ class exposed directly to \R (via
 #' `RCPP_EXPOSED_CLASS`). Fields and methods of the class are accessed using

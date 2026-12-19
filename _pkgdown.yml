@@ -236,6 +236,7 @@ articles:
   - raster-attribute-tables
   - articles/gdal-block-cache
   - vector-api-overview
+  - mdim-api-overview
   - articles/vector-read-benchmarks
   - gdal-config-quick-ref
   - articles/use-gdal-cli-from-r

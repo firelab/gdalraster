@@ -1,5 +1,7 @@
 # gdalraster 2.7.0.9080 (dev)
 
+* add vignette "Multidimensional Raster API Overview"; classes `GDALMultiDimRaster` and `GDALMDArray` and the `mdim_*()` functions are no longer marked experimental (2026-12-10)
+
 * class `GDALAlg`: return multidim raster output as a dataset object (also fixing #1057) (2026-12-09)
 
 * fix {cli} formatting of GDAL error/debug messages containing curly braces (fixes #1049) (2026-12-09)

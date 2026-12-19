@@ -41,8 +41,7 @@ file. The blocks are not read or decoded. This is the information needed
 to fetch the raw bytes of a block directly (e.g., with a byte range
 request), or to build a table of references to the blocks of a set of
 files (a "virtual" dataset in the style of kerchunk or VirtualiZarr).
-Requires GDAL >= 3.12. \strong{This function is experimental}. Its interface
-may change in future releases.
+Requires GDAL >= 3.12.
 }
 \details{
 The blocks are those of \code{\link[=mdim_chunk_index]{mdim_chunk_index()}} with the block size of the

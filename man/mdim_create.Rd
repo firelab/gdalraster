@@ -31,8 +31,7 @@ in-memory MEM format), and returns it open for update as an object of class
 attributes are then added with methods of that class, and values are
 written with \code{$write()} of class \code{\link{GDALMDArray}}.
 Wrapper of \code{GDALCreateMultiDimensional()} in the GDAL API. Requires
-GDAL >= 3.2. \strong{This function is experimental}. Its interface may change
-in future releases.
+GDAL >= 3.2.
 }
 \details{
 Data may not be written to the file until the dataset is closed, which
