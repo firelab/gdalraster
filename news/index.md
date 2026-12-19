@@ -1,10 +1,12 @@
 # Changelog
 
-## gdalraster 2.7.0.9080 (dev)
+## gdalraster 2.7.0.9100 (dev)
 
 - add vignette “Multidimensional Raster API Overview”; classes
   `GDALMultiDimRaster` and `GDALMDArray` and the `mdim_*()` functions
-  are no longer marked experimental (2026-12-10)
+  are no longer marked experimental
+  ([\#1060](https://github.com/firelab/gdalraster/issues/1060)
+  (2026-12-10)
 
 - class `GDALAlg`: return multidim raster output as a dataset object
   (also fixing

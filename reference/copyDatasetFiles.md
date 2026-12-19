@@ -62,7 +62,7 @@ copyDatasetFiles(lcp_tmp, lcp_file)
 #> [1] TRUE
 ds_copy <- new(GDALRaster, lcp_tmp)
 ds_copy$getFileList()
-#> [1] "/tmp/Rtmp9O3SBE/storm_lake_copy.lcp" "/tmp/Rtmp9O3SBE/storm_lake_copy.prj"
+#> [1] "/tmp/RtmpYPyoGf/storm_lake_copy.lcp" "/tmp/RtmpYPyoGf/storm_lake_copy.prj"
 ds_copy$close()
 
 deleteDataset(lcp_tmp)
