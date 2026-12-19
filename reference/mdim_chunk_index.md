@@ -5,8 +5,6 @@ and sizes for iterating I/O operations over an array of a GDAL
 Multidimensional Raster dataset, one row per chunk. It is the
 multidimensional counterpart of
 [`make_chunk_index()`](https://firelab.github.io/gdalraster/reference/make_chunk_index.md).
-**This function is experimental**. Its interface may change in future
-releases.
 
 ## Usage
 

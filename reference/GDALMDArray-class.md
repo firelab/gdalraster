@@ -1,4 +1,4 @@
-# Class encapsulating an array in a multidimensional dataset (experimental)
+# Class encapsulating an array in a multidimensional dataset
 
 `GDALMDArray` provides an interface for an array (an MDArray) in a
 dataset of the GDAL Multidimensional Raster Data Model
@@ -30,8 +30,9 @@ An object of class `GDALMDArray` holds a reference to the dataset that
 contains it, so the array remains valid after the `GDALMultiDimRaster`
 object is closed or garbage collected.
 
-**This class is experimental**. Its interface may change in future
-releases. Requires GDAL \>= 3.2.
+Requires GDAL \>= 3.2. See
+[`vignette("mdim-api-overview")`](https://firelab.github.io/gdalraster/articles/mdim-api-overview.md)
+for an introduction.
 
 `GDALMDArray` is a C++ class exposed directly to R (via
 `RCPP_EXPOSED_CLASS`). Fields and methods of the class are accessed

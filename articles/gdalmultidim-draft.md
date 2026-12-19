@@ -23,8 +23,9 @@ As of 2026-11-25:
 | 6 | `$getRawBlockInfo()`, `$getRawBlockRefs()`; [`mdim_block_refs()`](https://firelab.github.io/gdalraster/reference/mdim_block_refs.md) (GDAL \>= 3.12) | merged ([\#1043](https://github.com/firelab/gdalraster/pull/1043)) |
 | 7a | creating: [`mdim_create()`](https://firelab.github.io/gdalraster/reference/mdim_create.md); `$createGroup()`, `$createDimension()`, `$createMDArray()`, `$setAttribute()`, `$deleteAttribute()` | merged ([\#1045](https://github.com/firelab/gdalraster/pull/1045)) |
 | 7b | writing: `$write()` and the `$set*()` methods of `GDALMDArray` | merged ([\#1048](https://github.com/firelab/gdalraster/pull/1048)) |
-| 7c | growing an array: `$resize()` | this update |
-| 8 | `GDALAlg` integration and a package vignette | planned |
+| 7c | growing an array: `$resize()` | merged ([\#1050](https://github.com/firelab/gdalraster/pull/1050)) |
+| 8a | package vignette “Multidimensional Raster API Overview”; the classes and functions are no longer marked experimental | this update |
+| 8b | `GDALAlg` integration | multidim output returned as a `GDALMultiDimRaster` object: merged ([\#1058](https://github.com/firelab/gdalraster/pull/1058)); a `GDALMultiDimRaster` object as algorithm input: planned |
 
 See
 [`?GDALMultiDimRaster`](https://firelab.github.io/gdalraster/reference/GDALMultiDimRaster-class.md),

@@ -9,8 +9,7 @@ Dimensions, arrays, groups and attributes are then added with methods of
 that class, and values are written with `$write()` of class
 [`GDALMDArray`](https://firelab.github.io/gdalraster/reference/GDALMDArray-class.md).
 Wrapper of `GDALCreateMultiDimensional()` in the GDAL API. Requires GDAL
-\>= 3.2. **This function is experimental**. Its interface may change in
-future releases.
+\>= 3.2.
 
 ## Usage
 

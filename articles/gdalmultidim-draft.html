@@ -37,6 +37,7 @@
     <li><a class="dropdown-item" href="../articles/raster-attribute-tables.html">Raster Attribute Tables</a></li>
     <li><a class="dropdown-item" href="../articles/gdal-block-cache.html">GDAL Block Cache</a></li>
     <li><a class="dropdown-item" href="../articles/vector-api-overview.html">Vector API Overview</a></li>
+    <li><a class="dropdown-item" href="../articles/mdim-api-overview.html">Multidimensional Raster API Overview</a></li>
     <li><a class="dropdown-item" href="../articles/vector-read-benchmarks.html">Vector Read Benchmarks</a></li>
     <li><a class="dropdown-item" href="../articles/gdal-config-quick-ref.html">GDAL Config Quick Reference</a></li>
     <li><a class="dropdown-item" href="../articles/use-gdal-cli-from-r.html">Using 'gdal' CLI algorithms from R</a></li>
@@ -174,13 +175,21 @@ of <code>GDALMDArray</code>
 <td>7c</td>
 <td>growing an array: <code>$resize()</code>
 </td>
-<td>this update</td>
+<td>merged (<a href="https://github.com/firelab/gdalraster/pull/1050" class="external-link">#1050</a>)</td>
 </tr>
 <tr class="even">
-<td>8</td>
+<td>8a</td>
+<td>package vignette “Multidimensional Raster API Overview”; the classes
+and functions are no longer marked experimental</td>
+<td>this update</td>
+</tr>
+<tr class="odd">
+<td>8b</td>
 <td>
-<code>GDALAlg</code> integration and a package vignette</td>
-<td>planned</td>
+<code>GDALAlg</code> integration</td>
+<td>multidim output returned as a <code>GDALMultiDimRaster</code>
+object: merged (<a href="https://github.com/firelab/gdalraster/pull/1058" class="external-link">#1058</a>); a
+<code>GDALMultiDimRaster</code> object as algorithm input: planned</td>
 </tr>
 </tbody>
 </table>

@@ -7,8 +7,7 @@ multidimensional counterpart of
 [`read_ds()`](https://firelab.github.io/gdalraster/reference/read_ds.md),
 and uses
 [`GDALMDArray$read()`](https://firelab.github.io/gdalraster/reference/GDALMDArray-class.md).
-Requires GDAL \>= 3.2. **This function is experimental**. Its interface
-may change in future releases.
+Requires GDAL \>= 3.2.
 
 ## Usage
 

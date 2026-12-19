@@ -12,6 +12,8 @@
   Cache](https://firelab.github.io/gdalraster/articles/gdal-block-cache.md):
 - [Vector API
   Overview](https://firelab.github.io/gdalraster/articles/vector-api-overview.md):
+- [Multidimensional Raster API
+  Overview](https://firelab.github.io/gdalraster/articles/mdim-api-overview.md):
 - [Vector Read
   Benchmarks](https://firelab.github.io/gdalraster/articles/vector-read-benchmarks.md):
 - [GDAL Config Quick

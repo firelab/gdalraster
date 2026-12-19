@@ -1,4 +1,4 @@
-# Class encapsulating a multidimensional raster dataset (experimental)
+# Class encapsulating a multidimensional raster dataset
 
 `GDALMultiDimRaster` provides an interface for accessing a dataset in
 the GDAL Multidimensional Raster Data Model
@@ -29,8 +29,9 @@ dimensions are returned as plain R lists and data frames. Arrays are
 opened as objects of class
 [`GDALMDArray`](https://firelab.github.io/gdalraster/reference/GDALMDArray-class.md).
 
-**This class is experimental**. Its interface may change in future
-releases. Requires GDAL \>= 3.2.
+Requires GDAL \>= 3.2. See
+[`vignette("mdim-api-overview")`](https://firelab.github.io/gdalraster/articles/mdim-api-overview.md)
+for an introduction.
 
 `GDALMultiDimRaster` is a C++ class exposed directly to R (via
 `RCPP_EXPOSED_CLASS`). Fields and methods of the class are accessed

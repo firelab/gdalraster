@@ -27,13 +27,12 @@
   [`Rcpp_GDALMultiDimRaster`](https://firelab.github.io/gdalraster/reference/GDALMultiDimRaster-class.md)
   [`Rcpp_GDALMultiDimRaster-class`](https://firelab.github.io/gdalraster/reference/GDALMultiDimRaster-class.md)
   [`GDALMultiDimRaster`](https://firelab.github.io/gdalraster/reference/GDALMultiDimRaster-class.md)
-  : Class encapsulating a multidimensional raster dataset (experimental)
+  : Class encapsulating a multidimensional raster dataset
 - [`GDALMDArray-class`](https://firelab.github.io/gdalraster/reference/GDALMDArray-class.md)
   [`Rcpp_GDALMDArray`](https://firelab.github.io/gdalraster/reference/GDALMDArray-class.md)
   [`Rcpp_GDALMDArray-class`](https://firelab.github.io/gdalraster/reference/GDALMDArray-class.md)
   [`GDALMDArray`](https://firelab.github.io/gdalraster/reference/GDALMDArray-class.md)
   : Class encapsulating an array in a multidimensional dataset
-  (experimental)
 - [`CmbTable-class`](https://firelab.github.io/gdalraster/reference/CmbTable-class.md)
   [`Rcpp_CmbTable`](https://firelab.github.io/gdalraster/reference/CmbTable-class.md)
   [`Rcpp_CmbTable-class`](https://firelab.github.io/gdalraster/reference/CmbTable-class.md)
